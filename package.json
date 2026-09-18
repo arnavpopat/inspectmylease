@@ -1,0 +1,13 @@
+{
+  "name": "inspectmylease",
+  "private": true,
+  "workspaces": [
+    "engine",
+    "api",
+    "site"
+  ],
+  "scripts": {
+    "test": "npm run test --workspaces",
+    "typecheck": "npm run typecheck --workspaces"
+  }
+}

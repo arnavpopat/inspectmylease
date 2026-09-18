@@ -1,0 +1,588 @@
+{
+  "score": {
+    "overall": 53,
+    "band": "negotiate",
+    "aggregate_component": 53,
+    "nuclear_floor": 0,
+    "missing_component": 0,
+    "category_scores": {
+      "deposit": 0,
+      "termination": 0,
+      "renewal": 0,
+      "fees": 0,
+      "rent": 0,
+      "maintenance": 0,
+      "liability": 0,
+      "indemnity": 8,
+      "dispute": 19,
+      "rights_waiver": 26,
+      "entry": 43,
+      "use": 19,
+      "sublease_specific": 0
+    },
+    "total_exposure_cents": null,
+    "flag_counts": {
+      "tier1": 0,
+      "tier2": 0,
+      "tier3": 12,
+      "tier4": 0,
+      "nuclear": 0
+    }
+  },
+  "flags": [
+    {
+      "id": "8ce3c3204df8f245",
+      "rule_id": "ENTRY_NO_NOTICE",
+      "category": "entry",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "7. ENTRY. Landlord or Landlord's agents may enter the Premises at any time to inspect, make repairs, or show the Premises to prospective tenants or purchasers.",
+      "span": {
+        "start": 1676,
+        "end": 1835,
+        "page": null
+      },
+      "headline": "The landlord can enter at any time without notice",
+      "plain_english": "The landlord can come into your unit whenever they choose, with no advance warning.",
+      "why_it_matters": "Someone can be in your home while you are at work or asleep. Most leases require notice, often 24 hours, except in an emergency.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.96,
+        "normalized": 64,
+        "band": "significant"
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Add a requirement of 24 hours' written notice before entry except in genuine emergencies.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_ENTRY",
+          "P_NO_NOTICE_ENTRY"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "659553fce84b8e6b",
+      "rule_id": "ENTRY_SHOWING_UNRESTRICTED",
+      "category": "entry",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "7. ENTRY. Landlord or Landlord's agents may enter the Premises at any time to inspect, make repairs, or show the Premises to prospective tenants or purchasers.",
+      "span": {
+        "start": 1676,
+        "end": 1835,
+        "page": null
+      },
+      "headline": "Showings to prospective tenants with no notice",
+      "plain_english": "The landlord can bring prospective tenants or buyers through your unit without a notice period.",
+      "why_it_matters": "Showings can happen at dinner time or on a weekend morning with no warning. A notice period and a time window are what keep showings predictable.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.54,
+        "normalized": 36,
+        "band": "negotiate"
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Limit showings to the last 30 days of the term, with 24 hours' notice and reasonable hours.",
+        "suggested_language": null,
+        "fallback": "24 hours' notice and a stated daily window.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_ENTRY"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "b682cb4196bb6d68",
+      "rule_id": "USE_GUEST_BECOMES_OCCUPANT",
+      "category": "use",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "8. USE AND OCCUPANCY. The Premises shall be used only as a private residence for the Tenant and the occupants listed on the application. Guests may not stay more than 7 consecutive nights in any month without Landlord's written consent.",
+      "span": {
+        "start": 1837,
+        "end": 2073,
+        "page": null
+      },
+      "headline": "A guest becomes a lease problem after only a few nights",
+      "plain_english": "Guests who stay more than a short number of nights count as unauthorized occupants.",
+      "why_it_matters": "A partner staying over most of a week or a relative visiting for ten days can put you in breach. Most leases allow around two weeks.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.54,
+        "normalized": 36,
+        "band": "negotiate"
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Extend the guest limit to 14 consecutive days and 30 days in any six-month period.",
+        "suggested_language": null,
+        "fallback": "14 consecutive days.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_GUEST_LIMIT"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "e3fbc2d96c2a718d",
+      "rule_id": "DISP_FEES_ONE_WAY",
+      "category": "dispute",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "13. ATTORNEY'S FEES. Tenant shall pay Landlord's reasonable attorney's fees and costs incurred in enforcing any provision of this Lease.",
+      "span": {
+        "start": 2695,
+        "end": 2831,
+        "page": null
+      },
+      "headline": "You pay the landlord's legal fees, but not the reverse",
+      "plain_english": "If there is a dispute, you cover the landlord's attorney's fees, but the landlord never covers yours, even when you win.",
+      "why_it_matters": "A dispute you win can still cost you money, and one you lose costs double. A mutual 'prevailing party' clause is the ordinary form.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.48,
+        "normalized": 32,
+        "band": "negotiate"
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Make the attorney's fees clause mutual by adding \"prevailing party.\"",
+        "suggested_language": null,
+        "fallback": "Strike the clause entirely.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_ATTORNEY_FEES"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "198e34a047809887",
+      "rule_id": "RIGHTS_VAGUE_NUISANCE",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "20. CONDUCT. Tenant shall not create a nuisance or disturb other tenants. Landlord may terminate this Lease if, in Landlord's sole discretion, Tenant's conduct is objectionable.",
+      "span": {
+        "start": 3766,
+        "end": 3943,
+        "page": null
+      },
+      "headline": "The landlord alone decides what counts as a nuisance",
+      "plain_english": "The landlord can terminate for conduct they consider objectionable, judged by their sole discretion.",
+      "why_it_matters": "A single noise complaint from a neighbor could be enough, and there is no defined standard to argue against. Termination triggers are normally spelled out; this one is whatever the landlord says it is.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.48,
+        "normalized": 32,
+        "band": "negotiate"
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Replace the sole-discretion standard with a defined list of conduct, written notice, and a chance to fix the problem before termination.",
+        "suggested_language": null,
+        "fallback": "Require written notice stating the specific complaint and a 10-day period to address it.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_SOLE_DISCRETION",
+          "P_NUISANCE"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "072c639c7da2aa75",
+      "rule_id": "DISP_ARBITRATION_MANDATORY",
+      "category": "dispute",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "15. ARBITRATION. Any dispute arising under this Lease shall be resolved by binding arbitration administered by a neutral arbitration service. Tenant waives any right to bring a class action or to participate in one.",
+      "span": {
+        "start": 3045,
+        "end": 3260,
+        "page": null
+      },
+      "headline": "Disputes go to arbitration, not court",
+      "plain_english": "Any dispute must be decided by a private arbitrator rather than in court.",
+      "why_it_matters": "Arbitration has its own fees and no jury, and the outcome is hard to appeal. A dispute over a deposit could cost more to arbitrate than the deposit is worth.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 0.4,
+        "asymmetry": 1.25,
+        "raw": 0.4,
+        "normalized": 27,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove mandatory arbitration, or make it optional at your election.",
+        "suggested_language": null,
+        "fallback": "Add a carve-out for small claims and require the Landlord to pay the arbitration filing fees.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_ARBITRATION"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "36abaafd4b9bbdee",
+      "rule_id": "DISP_JURY_WAIVER",
+      "category": "dispute",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "16. JURY WAIVER. Landlord and Tenant each waive trial by jury in any action relating to this Lease.",
+      "span": {
+        "start": 3262,
+        "end": 3361,
+        "page": null
+      },
+      "headline": "You give up a jury trial",
+      "plain_english": "Any court case about the lease is decided by a judge alone, not a jury.",
+      "why_it_matters": "A jury is one of the tools a tenant has in a dispute with a landlord. Giving it up in advance changes how any future case would be decided.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.36,
+        "normalized": 24,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the jury trial waiver, or make it mutual.",
+        "suggested_language": null,
+        "fallback": "Make the waiver mutual.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_JURY_WAIVER"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "b8a6a30dac53fb4f",
+      "rule_id": "DISP_CLASS_WAIVER",
+      "category": "dispute",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "15. ARBITRATION. Any dispute arising under this Lease shall be resolved by binding arbitration administered by a neutral arbitration service. Tenant waives any right to bring a class action or to participate in one.",
+      "span": {
+        "start": 3045,
+        "end": 3260,
+        "page": null
+      },
+      "headline": "You cannot join other tenants in a group claim",
+      "plain_english": "You give up the ability to bring or join a class action with other tenants.",
+      "why_it_matters": "A fee charged to every tenant in the building is small for each person and only worth challenging as a group. This clause requires you to go it alone.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.3,
+        "asymmetry": 1.5,
+        "raw": 0.27,
+        "normalized": 18,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the class action waiver.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_CLASS_WAIVER"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "d6dca167b6f6c3bc",
+      "rule_id": "DISP_VENUE_DISTANT",
+      "category": "dispute",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "17. VENUE. Venue for any action relating to this Lease shall be exclusively in the courts of Maricopa County, Arizona.",
+      "span": {
+        "start": 3363,
+        "end": 3481,
+        "page": null
+      },
+      "headline": "Disputes must be filed somewhere else",
+      "plain_english": "Any court case must be brought in a location the lease chooses, which may be far from the property.",
+      "why_it_matters": "Defending a claim can mean travel and time off work before the case even starts. Distance alone can make a small dispute not worth pursuing.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.3,
+        "asymmetry": 1.5,
+        "raw": 0.27,
+        "normalized": 18,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Set venue in the county where the property is located.",
+        "suggested_language": null,
+        "fallback": "Allow either the property's county or the county where you live at the time of the dispute.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_VENUE"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "7ca443f29c56f527",
+      "rule_id": "INS_SUBROGATION_WAIVER",
+      "category": "indemnity",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "11. INSURANCE. Tenant shall maintain renter's insurance for the full term and hereby waives all rights of recovery and subrogation against Landlord for any loss covered by that insurance.",
+      "span": {
+        "start": 2350,
+        "end": 2537,
+        "page": null
+      },
+      "headline": "Your insurer cannot recover from the landlord",
+      "plain_english": "After paying your claim, your insurance company gives up its normal ability to collect from the landlord if the landlord caused the loss.",
+      "why_it_matters": "A pipe the landlord ignored bursts and ruins your furniture. Your insurer pays you, cannot recover from the landlord, and your premiums go up to cover the loss.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.3,
+        "asymmetry": 1.25,
+        "raw": 0.225,
+        "normalized": 15,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the waiver of subrogation, or make it mutual so the Landlord's insurer also waives claims against you.",
+        "suggested_language": null,
+        "fallback": "Make the waiver mutual.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_SUBROGATION"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "1eda74aa1988a1ef",
+      "rule_id": "RIGHTS_ESTOPPEL",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "18. ESTOPPEL. Within 10 days after request, Tenant shall sign and deliver an estoppel certificate confirming the terms of this Lease and the status of rent payments.",
+      "span": {
+        "start": 3483,
+        "end": 3648,
+        "page": null
+      },
+      "headline": "You must sign statements about the lease on request",
+      "plain_english": "When asked, you must sign a certificate confirming the lease terms and status, usually for a lender or buyer.",
+      "why_it_matters": "If the certificate contains an error, such as the wrong deposit amount, signing it can lock that error in. Short response deadlines make careful review harder.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 2,
+        "likelihood": 0.3,
+        "asymmetry": 1.25,
+        "raw": 0.15,
+        "normalized": 10,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Limit estoppel certificates to confirming the lease date, rent, deposit, and term, with at least 10 business days to respond.",
+        "suggested_language": null,
+        "fallback": "Add a statement that silence is not treated as agreement.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_ESTOPPEL"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "eba66e300f084c51",
+      "rule_id": "RIGHTS_SUBORDINATION",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "19. SUBORDINATION. This Lease is subordinate to any mortgage or deed of trust now or later placed on the property.",
+      "span": {
+        "start": 3650,
+        "end": 3764,
+        "page": null
+      },
+      "headline": "A foreclosure could end your tenancy",
+      "plain_english": "Your lease ranks below any mortgage on the property, and nothing promises that a new owner after foreclosure will honor it.",
+      "why_it_matters": "If the landlord defaults on the mortgage, the lender or a buyer at foreclosure may not be bound by your lease. A non-disturbance promise would fix that; this lease has none.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.2,
+        "asymmetry": 1.25,
+        "raw": 0.15,
+        "normalized": 10,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "add_carveout",
+        "ask": "Add a non-disturbance provision so a lender who forecloses must honor your lease for its remaining term.",
+        "suggested_language": null,
+        "fallback": "Add a right to end the lease without penalty if the property is foreclosed.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_SUBORDINATION"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    }
+  ]
+}

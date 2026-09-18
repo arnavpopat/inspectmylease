@@ -1,0 +1,1277 @@
+{
+  "schema_version": "1.2.0",
+  "analysis_id": "00000000-0000-0000-0000-000000000000",
+  "created_at": "2026-01-01T00:00:00.000Z",
+  "input": {
+    "state": null,
+    "city": null,
+    "lease_type": "direct",
+    "monthly_rent_cents": 195000,
+    "deposit_cents": 390000,
+    "term_months": 12,
+    "tenant_count": 1,
+    "already_signed": false,
+    "move_in_date": null
+  },
+  "document": {
+    "page_count": 2,
+    "word_count": 519,
+    "extraction_method": "pasted_text",
+    "extraction_confidence": 1,
+    "truncated": false,
+    "master_lease_attached": false
+  },
+  "score": {
+    "overall": 86,
+    "band": "lawyer",
+    "aggregate_component": 86,
+    "nuclear_floor": 80,
+    "missing_component": 0,
+    "category_scores": {
+      "deposit": 72,
+      "termination": 76,
+      "renewal": 80,
+      "fees": 30,
+      "rent": 0,
+      "maintenance": 22,
+      "liability": 0,
+      "indemnity": 76,
+      "dispute": 15,
+      "rights_waiver": 76,
+      "entry": 34,
+      "use": 58,
+      "sublease_specific": 0
+    },
+    "total_exposure_cents": 5467508,
+    "flag_counts": {
+      "tier1": 9,
+      "tier2": 5,
+      "tier3": 10,
+      "tier4": 0,
+      "nuclear": 9
+    }
+  },
+  "flags": [
+    {
+      "id": "845cbcab05ad9726",
+      "rule_id": "RENEW_AUTO_NO_EXIT",
+      "category": "renewal",
+      "tier": 1,
+      "nuclear": true,
+      "excerpt": "10. RENEWAL. This Lease shall automatically renew for successive twelve-month terms unless Landlord gives notice of non-renewal.",
+      "span": {
+        "start": 1414,
+        "end": 1542,
+        "page": null
+      },
+      "headline": "Your lease auto-renews yearly; only the landlord can stop it",
+      "plain_english": "When your lease term ends, it automatically starts a new twelve-month term unless the landlord chooses to send a non-renewal notice — you have no matching option described here.",
+      "why_it_matters": "If you forget to act or are unsure of the deadline, you could find yourself locked into another full year. The clause gives the landlord the power to end the cycle but does not describe the same option for you.",
+      "exposure": {
+        "basis": "remaining_term",
+        "multiple_of_rent": 12,
+        "amount_cents": 2340000,
+        "is_uncapped": false,
+        "worst_case_note": "accidentally locked into a second full year with no way out"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 1.2,
+        "normalized": 80,
+        "band": "lawyer"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "Exit and renewal terms vary widely between leases; this one is more restrictive than most."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Replace the automatic renewal with conversion to month-to-month at the end of the term, with 30 days' notice either way.",
+        "suggested_language": null,
+        "fallback": "Keep the renewal but add a tenant right to end the lease with 60 days' written notice.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_AUTO_RENEW"
+        ],
+        "llm_classification": "renew_auto_no_exit",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "00b9106767324acf",
+      "rule_id": "ENTRY_NO_NOTICE",
+      "category": "entry",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "7. ENTRY. Landlord may enter the Premises at any time without notice for any purpose.",
+      "span": {
+        "start": 1117,
+        "end": 1202,
+        "page": null
+      },
+      "headline": "Landlord can walk in anytime, no warning needed",
+      "plain_english": "The landlord can enter your home at any time, for any reason, without telling you first.",
+      "why_it_matters": "Most leases require the landlord to give advance notice before entering. Under this clause, the landlord could come in while you are sleeping, at work, or away on a trip. You have no way to prepare or be present.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "unannounced entry at any hour, any day, for any reason"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.96,
+        "normalized": 64,
+        "band": "significant"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "This shifts more responsibility to the tenant than a typical residential lease does."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Add a requirement of 24 hours' written notice before entry except in genuine emergencies.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_ENTRY",
+          "P_NO_NOTICE_ENTRY"
+        ],
+        "llm_classification": "entry_no_notice",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "880338bf3fa0c470",
+      "rule_id": "DEP_NONREFUNDABLE_LABELED_DEPOSIT",
+      "category": "deposit",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "4. SECURITY DEPOSIT. Tenant shall pay a non-refundable security deposit of $4,800.00. A carpet cleaning charge and a repainting charge shall be deducted from the deposit at move-out regardless of the condition of the Premises.",
+      "span": {
+        "start": 485,
+        "end": 711,
+        "page": null
+      },
+      "headline": "Your $4,800 deposit is labeled non-refundable",
+      "plain_english": "The lease calls the $4,800 security deposit \"non-refundable,\" meaning the landlord treats it as money you will not get back when you move out.",
+      "why_it_matters": "On top of that, carpet cleaning and repainting costs are taken out of this deposit at move-out no matter what condition the unit is in. You could leave the place spotless and still not see any of that $4,800 returned.",
+      "exposure": {
+        "basis": "deposit",
+        "multiple_of_rent": 2,
+        "amount_cents": 390000,
+        "is_uncapped": false,
+        "worst_case_note": "you move out in perfect condition and receive nothing back"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 1,
+        "asymmetry": 1.5,
+        "raw": 0.9,
+        "normalized": 60,
+        "band": "significant"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "Deposit handling varies, but most leases state a return timeline and itemize deductions."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Either make the deposit refundable or relabel the non-refundable amount as a fee and state what it pays for.",
+        "suggested_language": null,
+        "fallback": "Reduce the non-refundable portion to a stated cleaning fee with a fixed amount.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_DEPOSIT",
+          "P_NONREFUNDABLE"
+        ],
+        "llm_classification": "dep_nonrefundable_labeled_deposit",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "641cbd82bfd322c2",
+      "rule_id": "TERM_RELET_LIABILITY",
+      "category": "termination",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "12. EARLY TERMINATION. If Tenant vacates before the end of the term, Tenant remains liable for rent until a new tenant takes possession or the term ends, whichever is later, and Landlord has no duty to re-let the Premises.",
+      "span": {
+        "start": 1691,
+        "end": 1913,
+        "page": null
+      },
+      "headline": "You owe rent until a new tenant moves in — and the landlord…",
+      "plain_english": "If you leave before your lease is up, you keep owing rent until either a new tenant moves in or the original term ends, whichever comes later — and the landlord has no obligation to try to find a replacement tenant.",
+      "why_it_matters": "If you have to move out six months early and the landlord makes no effort to re-rent, you could owe every remaining month of rent. There is nothing in this clause requiring the landlord to advertise, show the unit, or accept a qualified applicant.",
+      "exposure": {
+        "basis": "remaining_term",
+        "multiple_of_rent": 12,
+        "amount_cents": 2340000,
+        "is_uncapped": false,
+        "worst_case_note": "paying full rent on an empty apartment for the rest of the lease term"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.9,
+        "normalized": 60,
+        "band": "significant"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "Exit and renewal terms vary widely between leases; this one is more restrictive than most."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Replace open-ended re-let liability with a flat early termination fee of two months' rent.",
+        "suggested_language": null,
+        "fallback": "Add a duty for the Landlord to make reasonable efforts to re-rent, with your liability ending when a new tenant takes possession.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_RELET"
+        ],
+        "llm_classification": "term_relet_liability",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "67285f1076d029f1",
+      "rule_id": "USE_ARREST_TERMINATION",
+      "category": "use",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "16. CRIME-FREE HOUSING. Any arrest of Tenant or any police contact at the Premises is grounds for immediate termination of this Lease.",
+      "span": {
+        "start": 2806,
+        "end": 2940,
+        "page": null
+      },
+      "headline": "An arrest or any police contact at your home can end your…",
+      "plain_english": "If you are arrested or if police make any contact at the unit — for any reason — the landlord can treat the lease as immediately terminated.",
+      "why_it_matters": "This applies even if you are never charged or found to have done anything wrong. If police respond to a noise complaint, a wellness check, or a call you made yourself, that contact alone could be used to end your tenancy on the spot.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "lease ended because you called 911 for help"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.9,
+        "normalized": 60,
+        "band": "significant"
+      },
+      "deviation": {
+        "status": "aggressive",
+        "norm_note": "Most crime-free addenda limit termination to proven criminal activity. This one lets the landlord act on an arrest or police contact alone, before any conviction."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Limit termination to a conviction for a crime committed on the premises, and exclude police contact you initiated.",
+        "suggested_language": null,
+        "fallback": "Require written notice and an opportunity to respond before any termination under this clause.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_ARREST"
+        ],
+        "llm_classification": "use_arrest_termination",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "aea239d86aa78e41",
+      "rule_id": "DEP_NO_ITEMIZATION",
+      "category": "deposit",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "4. SECURITY DEPOSIT. Tenant shall pay a non-refundable security deposit of $4,800.00. A carpet cleaning charge and a repainting charge shall be deducted from the deposit at move-out regardless of the condition of the Premises.",
+      "span": {
+        "start": 485,
+        "end": 711,
+        "page": null
+      },
+      "headline": "No itemized list of deductions is promised",
+      "plain_english": "The lease does not require the landlord to give you a written breakdown showing exactly what was taken from your deposit and why.",
+      "why_it_matters": "Without an itemized statement, you have no way to check whether the amounts charged for carpet cleaning, repainting, or anything else are accurate. The landlord can deduct costs without explaining them to you.",
+      "exposure": {
+        "basis": "deposit",
+        "multiple_of_rent": 2,
+        "amount_cents": 390000,
+        "is_uncapped": false,
+        "worst_case_note": "deposit is kept in full with no explanation provided"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.72,
+        "normalized": 48,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "Deposit handling varies, but most leases state a return timeline and itemize deductions."
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Add a requirement that any deduction come with an itemized statement and receipts.",
+        "suggested_language": null,
+        "fallback": "Itemized statement only.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_DEPOSIT"
+        ],
+        "llm_classification": "dep_no_itemization",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "7f9529a47630943d",
+      "rule_id": "DEP_NO_RETURN_DEADLINE",
+      "category": "deposit",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "4. SECURITY DEPOSIT. Tenant shall pay a non-refundable security deposit of $4,800.00. A carpet cleaning charge and a repainting charge shall be deducted from the deposit at move-out regardless of the condition of the Premises.",
+      "span": {
+        "start": 485,
+        "end": 711,
+        "page": null
+      },
+      "headline": "No deadline for the landlord to return your deposit",
+      "plain_english": "The lease sets no time limit for when the landlord must return your deposit or any remaining balance after you move out.",
+      "why_it_matters": "Without a deadline written into the lease, the landlord can take as long as they choose to settle up. You could wait months after moving out with no obligation on the landlord's part to act quickly.",
+      "exposure": {
+        "basis": "deposit",
+        "multiple_of_rent": 2,
+        "amount_cents": 390000,
+        "is_uncapped": false,
+        "worst_case_note": "deposit funds are withheld indefinitely after move-out"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.72,
+        "normalized": 48,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "Deposit handling varies, but most leases state a return timeline and itemize deductions."
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Add a written deadline of 21 days after move-out for return of the deposit with an itemized statement of any deductions.",
+        "suggested_language": null,
+        "fallback": "Any deadline plus the itemization requirement.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_DEPOSIT"
+        ],
+        "llm_classification": "dep_no_return_deadline",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "a08cf9956318ab22",
+      "rule_id": "NUC_UNILATERAL_MOD",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": true,
+      "excerpt": "15. RULES. Landlord may modify the rules and the terms of this Lease at any time by posting notice in the building.",
+      "span": {
+        "start": 2689,
+        "end": 2804,
+        "page": null
+      },
+      "headline": "The landlord can change lease terms by posting a notice in…",
+      "plain_english": "The landlord can change the rules or any terms of this lease at any time, just by posting a notice somewhere in the building — no agreement from you is needed.",
+      "why_it_matters": "The rent amount, pet policy, parking rules, or any other term could change mid-lease without your consent. You might walk past a posted notice and find yourself bound by new obligations you never agreed to individually.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "key lease terms changed mid-tenancy with only a posted notice"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.72,
+        "normalized": 48,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "aggressive",
+        "norm_note": "Most leases require both signatures to change terms mid-lease."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Require that any change to the lease terms, rules, or fees be agreed to in writing by both parties.",
+        "suggested_language": null,
+        "fallback": "Allow rule changes only with 30 days' written notice and no change to rent, fees, or term.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_UNILATERAL_MOD"
+        ],
+        "llm_classification": "nuc_unilateral_mod",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "5122eda4b0f88053",
+      "rule_id": "FEE_RUBS_ALLOCATION",
+      "category": "fees",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "5. UTILITIES. Tenant pays all utilities. Water, sewer, and trash are allocated among units by ratio utility billing based on square footage.",
+      "span": {
+        "start": 713,
+        "end": 853,
+        "page": null
+      },
+      "headline": "Your water, sewer, and trash bill is shared by formula",
+      "plain_english": "Instead of paying only for what you use, your share of the building's water, sewer, and trash costs is calculated based on your unit's square footage compared to the whole building.",
+      "why_it_matters": "If neighbors use far more water than you do, you still pay a portion of their usage. Your monthly costs can rise whenever the building's total utility bill goes up, even if your own habits stay the same.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "a high-usage neighbor drives your monthly bill significantly higher"
+      },
+      "scoring": {
+        "severity": 2,
+        "likelihood": 1,
+        "asymmetry": 1.5,
+        "raw": 0.6,
+        "normalized": 40,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "standard",
+        "norm_note": "Fee structures vary between landlords; this one adds cost beyond base rent."
+      },
+      "redline": {
+        "action": "request_disclosure",
+        "ask": "Provide the allocation formula and the last 12 months of building utility bills, and cap your share at a stated monthly amount.",
+        "suggested_language": null,
+        "fallback": "Provide the formula and the prior year's average monthly charge.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_RUBS"
+        ],
+        "llm_classification": "fee_rubs_allocation",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "c7ff4be016064987",
+      "rule_id": "NUC_RENT_ACCELERATION",
+      "category": "termination",
+      "tier": 1,
+      "nuclear": true,
+      "excerpt": "14. DEFAULT AND REMEDIES. Upon any default, the entire remaining balance of rent shall become payable immediately.…",
+      "span": {
+        "start": 2263,
+        "end": 2687,
+        "page": null
+      },
+      "headline": "Miss one payment and all future rent comes due at once",
+      "plain_english": "The moment you are in default for any reason, every remaining month of rent left on the lease becomes due immediately as a single lump sum.",
+      "why_it_matters": "If you miss a payment in month three of a twelve-month lease, the landlord can demand all nine remaining months at once. That could mean thousands of dollars owed overnight, with no time to catch up.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "nine or more months of rent demanded in a single day"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.6,
+        "normalized": 40,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "rare",
+        "norm_note": "Common in commercial leases, seldom in residential ones."
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the acceleration clause so a missed payment does not make the rest of the term's rent due at once.",
+        "suggested_language": null,
+        "fallback": "Limit acceleration to two months' rent and require the Landlord to credit any rent collected from a replacement tenant.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_ACCELERATE"
+        ],
+        "llm_classification": "nuc_rent_acceleration",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "e871647d10f0ebf1",
+      "rule_id": "IND_COVERS_LANDLORD_NEGLIGENCE",
+      "category": "indemnity",
+      "tier": 2,
+      "nuclear": true,
+      "excerpt": "13. INDEMNITY. Tenant shall indemnify, defend and hold Landlord harmless from any and all claims, damages, and expenses, including attorneys' fees, arising out of or related to Tenant's occupancy, regardless of cause, including claims arising from the negligence of Landlord or its agents. This obligation shall survive termination of this Lease.",
+      "span": {
+        "start": 1915,
+        "end": 2261,
+        "page": null
+      },
+      "headline": "You cover the landlord's costs even when the landlord is at…",
+      "plain_english": "You agree to pay for any claims, damages, and legal fees the landlord faces that are connected to your time in the apartment — even if those claims were caused by the landlord's or their agents' own actions.",
+      "why_it_matters": "If a repair person hired by the landlord is injured in your unit, or a visitor is hurt because of something the landlord failed to fix, you could be on the hook for the landlord's legal defense and any money owed. The clause removes the usual limit that ties your responsibility to your own conduct.",
+      "exposure": {
+        "basis": "uncapped",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": true,
+        "worst_case_note": "paying the landlord's legal bills for an injury you did not cause"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.6,
+        "normalized": 40,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "rare",
+        "norm_note": "Most residential leases limit indemnity to harm the tenant or their guests caused. Extending it to the landlord's own conduct is unusual."
+      },
+      "redline": {
+        "action": "add_carveout",
+        "ask": "Add an exception so the indemnity excludes claims arising from the Landlord's own negligence or willful misconduct.",
+        "suggested_language": "Tenant shall indemnify and hold Landlord harmless from claims arising from Tenant's negligence or willful misconduct, excluding any claim arising in whole or in part from the negligence or willful misconduct of Landlord or its agents.",
+        "fallback": "Cap total indemnity exposure at one month's rent.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_HOLD_HARMLESS",
+          "P_INDEMNIFY",
+          "P_REGARDLESS_OF_CAUSE",
+          "P_LANDLORD_NEGLIGENCE"
+        ],
+        "llm_classification": "ind_covers_landlord_negligence",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "80eb9eb749531cb6",
+      "rule_id": "WAIVE_HABITABILITY",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": true,
+      "excerpt": "6. CONDITION AND MAINTENANCE. Tenant accepts the Premises as-is and waives any implied warranty of habitability. Tenant shall be responsible for all repairs to the Premises, including HVAC, plumbing, the water heater, and all appliances, at Tenant's sole cost.",
+      "span": {
+        "start": 855,
+        "end": 1115,
+        "page": null
+      },
+      "headline": "You give up the promise that the unit is livable",
+      "plain_english": "You agree to take the unit exactly as it is and give up the usual assurance — called an implied warranty of habitability — that the landlord will keep the home in a livable condition.",
+      "why_it_matters": "If serious problems develop, such as a broken heater, water damage, or pest infestation, the landlord has no obligation written into this lease to fix them. You accepted the unit as-is and took on all repair responsibility yourself.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "unit becomes unsafe to live in and landlord refuses to act"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.6,
+        "normalized": 40,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "rare",
+        "norm_note": "Leases typically state the landlord's maintenance obligations rather than disclaim them."
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the habitability waiver and add an express obligation for the Landlord to keep the unit in livable condition.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_WAIVE_HABITABILITY"
+        ],
+        "llm_classification": "waive_habitability",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "3c245734add40cdb",
+      "rule_id": "NUC_WAIVE_NOTICE_CURE",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": true,
+      "excerpt": "14. DEFAULT AND REMEDIES. Upon any default, the entire remaining balance of rent shall become payable immediately. Tenant waives all notice, demand, and right to cure.…",
+      "span": {
+        "start": 2263,
+        "end": 2687,
+        "page": null
+      },
+      "headline": "You give up any warning or chance to fix a problem before…",
+      "plain_english": "You have agreed to waive — give up — any notice, demand, or opportunity to correct a default before the landlord acts against you.",
+      "why_it_matters": "Most leases require the landlord to tell you about a problem and give you a set number of days to fix it. Under this clause, the landlord can move straight to consequences the instant any default occurs. A single late payment could trigger full enforcement with no warning.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "full default consequences triggered with zero notice"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.6,
+        "normalized": 40,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "rare",
+        "norm_note": "Leases normally give you a defined window to fix a problem before termination."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Replace the waiver with a written 10-day notice-and-cure period for any default.",
+        "suggested_language": null,
+        "fallback": "Any defined cure period, with notice delivered in writing.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_WAIVE_NOTICE"
+        ],
+        "llm_classification": "nuc_waive_notice_cure",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "742d52ca2f18a291",
+      "rule_id": "MAINT_SHIFT_MAJOR_SYSTEMS",
+      "category": "maintenance",
+      "tier": 2,
+      "nuclear": false,
+      "excerpt": "6. CONDITION AND MAINTENANCE. Tenant accepts the Premises as-is and waives any implied warranty of habitability. Tenant shall be responsible for all repairs to the Premises, including HVAC, plumbing, the water heater, and all appliances, at Tenant's sole cost.",
+      "span": {
+        "start": 855,
+        "end": 1115,
+        "page": null
+      },
+      "headline": "You pay for all repairs, including major systems",
+      "plain_english": "You are responsible for fixing and paying for everything in the unit — including the HVAC system, plumbing, water heater, and all appliances — entirely at your own expense.",
+      "why_it_matters": "If the furnace breaks in winter or the water heater fails, the cost of repair or replacement falls on you, not the landlord. Major system repairs can run into thousands of dollars and are entirely your financial burden under this clause.",
+      "exposure": {
+        "basis": "fixed_fee",
+        "multiple_of_rent": 2,
+        "amount_cents": 390000,
+        "is_uncapped": false,
+        "worst_case_note": "water heater fails and you pay full replacement cost alone"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.54,
+        "normalized": 36,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "This shifts more responsibility to the tenant than a typical residential lease does."
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove tenant responsibility for HVAC, plumbing, and appliances; these are building systems.",
+        "suggested_language": null,
+        "fallback": "Cap tenant repair responsibility at $100 per incident and exclude anything that fails from normal use.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_REPAIR_TENANT",
+          "P_HVAC_APPLIANCE"
+        ],
+        "llm_classification": "maint_shift_major_systems",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "8aa215d291e3d9db",
+      "rule_id": "USE_SUBLET_ABSOLUTE_BAN",
+      "category": "use",
+      "tier": 2,
+      "nuclear": false,
+      "excerpt": "9. ASSIGNMENT AND SUBLETTING. Tenant shall not sublet or assign this Lease.",
+      "span": {
+        "start": 1337,
+        "end": 1412,
+        "page": null
+      },
+      "headline": "You cannot sublet or transfer your lease to anyone",
+      "plain_english": "You are not allowed to sublet the apartment to someone else or hand your lease over to another person under any circumstances.",
+      "why_it_matters": "If you need to move before your lease ends — for a job, a family emergency, or any other reason — you cannot find someone to take over your place. You would still owe rent with no way to offset it through a subletter.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "stuck paying full rent on an apartment you can no longer live in"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.54,
+        "normalized": 36,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "This shifts more responsibility to the tenant than a typical residential lease does."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Allow subletting or assignment with the Landlord's written consent, not to be unreasonably withheld.",
+        "suggested_language": null,
+        "fallback": "Allow a roommate replacement with written consent.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_SUBLET_BAN"
+        ],
+        "llm_classification": "use_sublet_absolute_ban",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "41833f66c26f125e",
+      "rule_id": "USE_GUEST_BECOMES_OCCUPANT",
+      "category": "use",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "8. USE AND OCCUPANCY. Guests staying more than 3 nights in any month become unauthorized occupants and are grounds for termination.",
+      "span": {
+        "start": 1204,
+        "end": 1335,
+        "page": null
+      },
+      "headline": "A guest staying 4+ nights a month can end your lease",
+      "plain_english": "If any guest stays at your place for more than 3 nights in a single month, the landlord can treat that person as an unauthorized occupant and use it as a reason to terminate your lease.",
+      "why_it_matters": "A family member visiting for a long weekend, a friend recovering from surgery, or a partner staying over regularly could all trigger this clause. Even one extra night beyond the limit gives the landlord grounds to start eviction proceedings.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "lease terminated because a parent visited for 4 nights"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.6,
+        "asymmetry": 1.5,
+        "raw": 0.54,
+        "normalized": 36,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "uncommon",
+        "norm_note": "This shifts more responsibility to the tenant than a typical residential lease does."
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Extend the guest limit to 14 consecutive days and 30 days in any six-month period.",
+        "suggested_language": null,
+        "fallback": "14 consecutive days.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_GUEST_LIMIT"
+        ],
+        "llm_classification": "use_guest_becomes_occupant",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "47671c81d75225c4",
+      "rule_id": "FEE_NO_GRACE_PERIOD",
+      "category": "fees",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "3. RENT. Rent is $2,400.00 per month, due on the first day of each month. If rent is not received on the first, a late fee of $75.00 applies plus $15.00 per day until paid in full.",
+      "span": {
+        "start": 303,
+        "end": 483,
+        "page": null
+      },
+      "headline": "Fees start the moment rent is one day late",
+      "plain_english": "Rent is due on the first, and if the landlord has not received it by that same day, the late fee clock starts immediately — there is no grace period built into this lease.",
+      "why_it_matters": "Even a brief delay, like a bank transfer that posts a day late, triggers the full $75 fee plus daily charges. You have no buffer days to correct a timing problem before costs begin stacking up.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "a one-day banking delay costs you $75 plus $15 on day two"
+      },
+      "scoring": {
+        "severity": 2,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.48,
+        "normalized": 32,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "standard",
+        "norm_note": "Fee structures vary between landlords; this one adds cost beyond base rent."
+      },
+      "redline": {
+        "action": "add_carveout",
+        "ask": "Add a 5-day grace period before any late fee applies.",
+        "suggested_language": null,
+        "fallback": "A 3-day grace period.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_LATE_FEE"
+        ],
+        "llm_classification": "fee_no_grace_period",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "dbb5dfaf90c8116d",
+      "rule_id": "DISP_FEES_ONE_WAY",
+      "category": "dispute",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "17. DISPUTES. Tenant waives trial by jury in any action relating to this Lease. Tenant shall pay all of Landlord's attorney's fees and costs in any dispute, regardless of outcome.",
+      "span": {
+        "start": 2942,
+        "end": 3121,
+        "page": null
+      },
+      "headline": "You pay the landlord's legal fees no matter who wins",
+      "plain_english": "In any dispute related to this lease, you must pay all of the landlord's attorney's fees and costs, even if you win the case.",
+      "why_it_matters": "If the landlord takes you to court over a disputed charge and you win, you still owe their legal bills. This makes challenging the landlord on any issue very costly, since you bear their fees regardless of the outcome.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "paying thousands in the landlord's legal fees after winning a dispute"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.48,
+        "normalized": 32,
+        "band": "negotiate"
+      },
+      "deviation": {
+        "status": "standard",
+        "norm_note": "Arbitration and venue clauses are widespread, though they change how disputes get resolved."
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Make the attorney's fees clause mutual by adding \"prevailing party.\"",
+        "suggested_language": null,
+        "fallback": "Strike the clause entirely.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_ATTORNEY_FEES"
+        ],
+        "llm_classification": "disp_fees_one_way",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "50565f190eb86d68",
+      "rule_id": "NUC_SELF_HELP_EVICTION",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": true,
+      "excerpt": "14. DEFAULT AND REMEDIES. Upon any default, the entire remaining balance of rent shall become payable immediately. Tenant waives all notice, demand, and right to cure. Landlord may change the locks and remove Tenant's property from the Premises without court process.…",
+      "span": {
+        "start": 2263,
+        "end": 2687,
+        "page": null
+      },
+      "headline": "The landlord can lock you out and remove your things…",
+      "plain_english": "If you default, the landlord can change the locks and physically remove your belongings from the unit without going through any court process first.",
+      "why_it_matters": "In a typical lease, a landlord must go through a formal removal process before you can be put out. Here, the landlord can act immediately on their own. You could come home to changed locks and your possessions moved out, with no advance hearing.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "locked out and belongings removed the same day a default is claimed"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.3,
+        "asymmetry": 1.5,
+        "raw": 0.45,
+        "normalized": 30,
+        "band": "standard"
+      },
+      "deviation": {
+        "status": "rare",
+        "norm_note": "Standard residential leases route removal through a court process."
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the language allowing the Landlord to change locks, remove property, or retake the unit without a court order.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_SELF_HELP"
+        ],
+        "llm_classification": "nuc_self_help_eviction",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "9c28a36ec9f0ca85",
+      "rule_id": "DISP_JURY_WAIVER",
+      "category": "dispute",
+      "tier": 3,
+      "nuclear": false,
+      "excerpt": "17. DISPUTES. Tenant waives trial by jury in any action relating to this Lease. Tenant shall pay all of Landlord's attorney's fees and costs in any dispute, regardless of outcome.",
+      "span": {
+        "start": 2942,
+        "end": 3121,
+        "page": null
+      },
+      "headline": "You agree a judge alone decides any lease dispute — no jury",
+      "plain_english": "You have given up the option of having a jury hear any case related to this lease; a judge alone will decide all disputes.",
+      "why_it_matters": "In any court case between you and the landlord — over unpaid rent, damages, or anything else in the lease — there will be no jury. A single judge makes every decision. Combined with the one-way fee clause, contesting anything becomes a high-stakes choice.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "a single judge decides a high-dollar dispute with no jury option"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.36,
+        "normalized": 24,
+        "band": "standard"
+      },
+      "deviation": {
+        "status": "standard",
+        "norm_note": "Arbitration and venue clauses are widespread, though they change how disputes get resolved."
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the jury trial waiver, or make it mutual.",
+        "suggested_language": null,
+        "fallback": "Make the waiver mutual.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_JURY_WAIVER"
+        ],
+        "llm_classification": "disp_jury_waiver",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "dfa54c3474dad0f7",
+      "rule_id": "NUC_PROPERTY_LIEN",
+      "category": "rights_waiver",
+      "tier": 2,
+      "nuclear": true,
+      "excerpt": "…Tenant waives all notice, demand, and right to cure. Landlord may change the locks and remove Tenant's property from the Premises without court process. Tenant hereby confesses judgment for all sums due under this Lease. Landlord shall have a lien on all of Tenant's personal property located in the Premises.",
+      "span": {
+        "start": 2263,
+        "end": 2687,
+        "page": null
+      },
+      "headline": "The landlord can claim your belongings as collateral",
+      "plain_english": "If you default, the landlord holds a lien — a legal claim — on all personal property you keep in the unit, meaning they can assert ownership over your belongings to cover what you owe.",
+      "why_it_matters": "This goes beyond a normal security deposit. If you fall behind on rent, the landlord could claim your furniture, electronics, or other possessions inside the apartment as payment. You may not be able to remove your own things without settling the debt first.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "your belongings held until every dollar owed is paid"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.2,
+        "asymmetry": 1.5,
+        "raw": 0.3,
+        "normalized": 20,
+        "band": "standard"
+      },
+      "deviation": {
+        "status": "rare",
+        "norm_note": "Claiming a security interest in a tenant's belongings is far outside ordinary residential practice."
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the lien on personal property.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_LIEN"
+        ],
+        "llm_classification": "nuc_property_lien",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "e4be4536a9edf4b4",
+      "rule_id": "NUC_CONFESSION_JUDGMENT",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": true,
+      "excerpt": "14. DEFAULT AND REMEDIES. Upon any default, the entire remaining balance of rent shall become payable immediately. Tenant waives all notice, demand, and right to cure. Landlord may change the locks and remove Tenant's property from the Premises without court process. Tenant hereby confesses judgment for all sums due under this Lease.…",
+      "span": {
+        "start": 2263,
+        "end": 2687,
+        "page": null
+      },
+      "headline": "A default lets the landlord lock you out and seize your…",
+      "plain_english": "If you break any lease rule, all remaining rent becomes due at once, you give up any chance to fix the problem or receive a warning, the landlord can change the locks and remove your belongings without a court order, and you are treated as having already agreed to a judgment against you for any money owed. The landlord also gets a claim on your personal property inside the unit.",
+      "why_it_matters": "A single missed payment or minor lease violation could trigger all of these consequences at the same time. The landlord could lock you out and move your possessions without any hearing, and a money judgment could already be entered against you before you have a chance to respond.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "locked out overnight with belongings removed and a judgment entered, all from one missed payment"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.2,
+        "asymmetry": 1.5,
+        "raw": 0.3,
+        "normalized": 20,
+        "band": "standard"
+      },
+      "deviation": {
+        "status": "rare",
+        "norm_note": "Almost never appears in modern residential leases."
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the confession of judgment clause entirely.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_CONFESS_JUDGMENT"
+        ],
+        "llm_classification": "nuc_confession_judgment",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "3375e88a0e7868c0",
+      "rule_id": "IND_SURVIVES_INDEFINITELY",
+      "category": "indemnity",
+      "tier": 2,
+      "nuclear": false,
+      "excerpt": "13. INDEMNITY. Tenant shall indemnify, defend and hold Landlord harmless from any and all claims, damages, and expenses, including attorneys' fees, arising out of or related to Tenant's occupancy, regardless of cause, including claims arising from the negligence of Landlord or its agents. This obligation shall survive termination of this Lease.",
+      "span": {
+        "start": 1915,
+        "end": 2261,
+        "page": null
+      },
+      "headline": "Your indemnity duty continues after you move out, with no…",
+      "plain_english": "The obligation to cover the landlord's claims and costs does not stop when your lease ends — it continues indefinitely after you move out.",
+      "why_it_matters": "Years after you have left the apartment, a claim could surface that is tied to your time there, and you would still be responsible for the landlord's costs. There is no time limit written into the clause that would cut off this exposure.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "receiving a bill for the landlord's legal costs years after moving out"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.3,
+        "asymmetry": 1.5,
+        "raw": 0.27,
+        "normalized": 18,
+        "band": "standard"
+      },
+      "deviation": {
+        "status": "aggressive",
+        "norm_note": "Obligations that outlive the lease usually carry a time limit. This one does not."
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Limit the survival of the indemnity to one year after the lease ends.",
+        "suggested_language": null,
+        "fallback": "Two years, limited to claims that arose during the tenancy.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_INDEMNIFY"
+        ],
+        "llm_classification": "ind_survives_indefinitely",
+        "llm_confidence": "high"
+      }
+    },
+    {
+      "id": "a72aba149af2dcee",
+      "rule_id": "FEE_LATE_DAILY_COMPOUND",
+      "category": "fees",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "3. RENT. Rent is $2,400.00 per month, due on the first day of each month. If rent is not received on the first, a late fee of $75.00 applies plus $15.00 per day until paid in full.",
+      "span": {
+        "start": 303,
+        "end": 483,
+        "page": null
+      },
+      "headline": "Late fees grow by $15 every day with no cap",
+      "plain_english": "If your rent is not received on the first of the month, you owe a $75 flat fee right away, and then $15 more is added for every day it stays unpaid.",
+      "why_it_matters": "There is no ceiling on how high these fees can climb. If you pay five days late, you already owe $75 plus $60 in daily fees on top of your rent. A longer delay could add hundreds of dollars before you catch up.",
+      "exposure": {
+        "basis": "fixed_fee",
+        "multiple_of_rent": 0.0385,
+        "amount_cents": 7508,
+        "is_uncapped": false,
+        "worst_case_note": "rent paid two weeks late adds $75 plus $210 in daily fees"
+      },
+      "scoring": {
+        "severity": 1,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.24,
+        "normalized": 16,
+        "band": "standard"
+      },
+      "deviation": {
+        "status": "standard",
+        "norm_note": "Fee structures vary between landlords; this one adds cost beyond base rent."
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Replace the daily late fee with a single flat fee, capped at 5% of monthly rent.",
+        "suggested_language": null,
+        "fallback": "Cap total late fees for any month at 5% of monthly rent.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern_llm",
+        "pattern_ids": [
+          "P_LATE_FEE",
+          "P_DAILY_FEE"
+        ],
+        "llm_classification": "fee_late_daily_compound",
+        "llm_confidence": "high"
+      }
+    }
+  ],
+  "missing": [],
+  "summary": {
+    "verdict_line": "This lease contains a clause severe enough to get reviewed before you sign.",
+    "top_three": [
+      "845cbcab05ad9726",
+      "00b9106767324acf",
+      "880338bf3fa0c470"
+    ],
+    "biggest_dollar_risk": "845cbcab05ad9726",
+    "reliability_warning": null,
+    "lease_kind_warning": null,
+    "negotiation_email": "Hi — before signing, I'd like to discuss a few terms in the lease:\n\n1. Replace the automatic renewal with conversion to month-to-month at the end of the term, with 30 days' notice either way.\n2. Add a requirement of 24 hours' written notice before entry except in genuine emergencies.\n3. Either make the deposit refundable or relabel the non-refundable amount as a fee and state what it pays for.\n4. Replace open-ended re-let liability with a flat early termination fee of two months' rent.\n5. Limit termination to a conviction for a crime committed on the premises, and exclude police contact you initiated.\n\nHappy to talk through any of these. Thanks."
+  },
+  "disclaimer": "This tool provides general information about lease terms and is not legal advice. It does not create an attorney-client relationship and cannot account for every fact of your situation. Laws vary by state and city and change over time. For advice about your specific lease, consult a licensed attorney or your local tenants' rights organization."
+}

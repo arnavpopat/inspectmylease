@@ -1,0 +1,33 @@
+{
+  "score": {
+    "overall": 0,
+    "band": "standard",
+    "aggregate_component": 0,
+    "nuclear_floor": 0,
+    "missing_component": 0,
+    "category_scores": {
+      "deposit": 0,
+      "termination": 0,
+      "renewal": 0,
+      "fees": 0,
+      "rent": 0,
+      "maintenance": 0,
+      "liability": 0,
+      "indemnity": 0,
+      "dispute": 0,
+      "rights_waiver": 0,
+      "entry": 0,
+      "use": 0,
+      "sublease_specific": 0
+    },
+    "total_exposure_cents": null,
+    "flag_counts": {
+      "tier1": 0,
+      "tier2": 0,
+      "tier3": 0,
+      "tier4": 0,
+      "nuclear": 0
+    }
+  },
+  "flags": []
+}

@@ -1,0 +1,30 @@
+{
+  "name": "@inspectmylease/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@inspectmylease/engine": "*",
+    "postgres": "^3.4.9",
+    "stripe": "^22.6.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  },
+  "exports": {
+    ".": "./src/app.ts",
+    "./build-app": "./src/build-app.ts",
+    "./store": "./src/store.ts"
+  },
+  "types": "./src/app.ts"
+}

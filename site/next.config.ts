@@ -1,0 +1,23 @@
+import type { NextConfig } from "next";
+
+/**
+ * The engine and the API are workspace TypeScript, not published packages,
+ * so Next has to compile them rather than expect a build output.
+ */
+const config: NextConfig = {
+  transpilePackages: ["@inspectmylease/engine", "@inspectmylease/api"],
+  /**
+   * Node libraries that must stay OUT of the bundle and be required at
+   * runtime instead.
+   *
+   * `pdfjs-dist` is listed as a dependency of this package as well as the
+   * engine's, and that is load-bearing rather than tidiness: installed only
+   * under `engine/node_modules` it does not resolve from here, so Next
+   * bundles it anyway, and pdfjs then looks for its worker beside its own
+   * compiled chunk where nothing was emitted. Every PDF fails with "This
+   * file could not be read as a PDF" while parsing fine outside the bundle.
+   */
+  serverExternalPackages: ["pdfjs-dist", "postgres", "mammoth"],
+};
+
+export default config;

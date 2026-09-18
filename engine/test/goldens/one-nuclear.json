@@ -1,0 +1,80 @@
+{
+  "score": {
+    "overall": 76,
+    "band": "lawyer",
+    "aggregate_component": 0,
+    "nuclear_floor": 76,
+    "missing_component": 0,
+    "category_scores": {
+      "deposit": 0,
+      "termination": 0,
+      "renewal": 0,
+      "fees": 0,
+      "rent": 0,
+      "maintenance": 0,
+      "liability": 0,
+      "indemnity": 0,
+      "dispute": 0,
+      "rights_waiver": 76,
+      "entry": 0,
+      "use": 0,
+      "sublease_specific": 0
+    },
+    "total_exposure_cents": null,
+    "flag_counts": {
+      "tier1": 0,
+      "tier2": 0,
+      "tier3": 1,
+      "tier4": 0,
+      "nuclear": 1
+    }
+  },
+  "flags": [
+    {
+      "id": "242fff79707f1e8c",
+      "rule_id": "NUC_CONFESSION_JUDGMENT",
+      "category": "rights_waiver",
+      "tier": 3,
+      "nuclear": true,
+      "excerpt": "16. CONFESSION OF JUDGMENT. Tenant hereby authorizes any attorney of any court of record to appear for Tenant in any action for rent or other sums due under this Lease and to confess judgment against Tenant for the amount claimed, together with costs, and releases all errors in such proceedings.",
+      "span": {
+        "start": 3445,
+        "end": 3741,
+        "page": null
+      },
+      "headline": "The landlord can get a judgment without a hearing",
+      "plain_english": "You agree in advance that the landlord can have a court enter a judgment against you for money claimed, without you presenting your side first.",
+      "why_it_matters": "A disputed charge can become a court judgment before you learn about it. A judgment can affect your credit and allow collection from wages or bank accounts.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.2,
+        "asymmetry": 1.5,
+        "raw": 0.3,
+        "normalized": 20,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "strike",
+        "ask": "Remove the confession of judgment clause entirely.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_CONFESS_JUDGMENT"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    }
+  ]
+}

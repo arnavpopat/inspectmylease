@@ -1,0 +1,504 @@
+/*
+ * globals.css — lifted verbatim from web/index.html.
+ *
+ * The design is not being redone: the migration is a change of runtime, and
+ * the copy and the look are the parts that were already right. Anything that
+ * differs from the old page here is a bug, not an improvement.
+ */
+
+:root {
+    --bg: #faf7f2;
+    --surface: #fffdf9;
+    --ink: #1a1815;
+    --muted: #6f6a62;
+    --hair: #e6e0d6;
+    --wash: #f3efe7;
+    --good: #1f8a4c;
+    --warn: #b7791f;
+    --bad: #c8412a;
+    --severe: #a11d1d;
+    --severe-wash: #f9ebe7;
+    --focus: #111111;
+    /* next/font supplies --font-figtree; the rest is the fallback chain the
+       old page had, kept so nothing changes if the webfont fails to load. */
+    --font: var(--font-figtree), "Figtree", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color-scheme: light only;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 19px; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 40rem; margin: 0 auto; padding: 0 1.25rem 6rem; }
+  h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; font-weight: 600; }
+  h1 { font-size: 2.3rem; line-height: 1.1; margin: 0 0 0.7rem; }
+  h2 { font-size: 1.3rem; line-height: 1.25; margin: 2.5rem 0 1rem; }
+  h3 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 0.4rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--ink); }
+  [hidden] { display: none !important; }
+  .muted { color: var(--muted); }
+
+  header.intro { padding: 3rem 0 2rem; border-bottom: 1px solid var(--hair); margin-bottom: 2rem; position: relative; }
+  .corner { position: absolute; top: 1rem; right: 0; margin: 0; font-size: 0.95rem; }
+  .corner a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .corner a:hover { color: var(--ink); }
+  body.has-result .corner { top: 0.5rem; }
+
+  /* The sign-in card. One column, generous, nothing competing with the
+     two fields and the button. */
+  .signin {
+    border: 1px solid var(--hair); border-radius: 14px; background: var(--surface);
+    padding: 2rem 2rem 1.8rem; margin: 0 auto 2rem; max-width: 26rem;
+  }
+  .signin-title { font-size: 1.9rem; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 0.2rem; line-height: 1.1; }
+  .signin-sub { color: var(--muted); font-size: 1rem; margin: 0 0 1.6rem; }
+  .signin .account-form .field { margin-bottom: 1.1rem; }
+  /* Not keyed to the input's type: revealing the password changes it to
+     "text", and a width rule keyed to the type would drop out underneath. */
+  .signin .account-form input { width: 100%; }
+
+  /* The eye that shows the password. Inside the box, on the right. */
+  .with-reveal { position: relative; display: block; }
+  .with-reveal input { padding-right: 3rem; }
+  .reveal {
+    position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
+    min-height: 0; padding: 0.45rem; border: 0; background: none; color: var(--muted); border-radius: 6px;
+  }
+  .reveal:hover { color: var(--ink); opacity: 1; background: var(--wash); }
+  .reveal svg { width: 20px; height: 20px; display: block; }
+  .reveal[aria-pressed="true"] svg { color: var(--ink); }
+  .reveal .slash { display: none; }
+  .reveal[aria-pressed="true"] .slash { display: block; }
+
+  .forgot-row { display: flex; justify-content: flex-end; margin: -0.4rem 0 1.2rem; }
+  .signin .form-actions button { width: 100%; }
+  .signin .form-actions { margin-bottom: 0; }
+
+  /* The divider between the two ways in. */
+  .or-divider { display: flex; align-items: center; gap: 0.9rem; color: var(--muted); font-size: 0.9rem; margin: 1.3rem 0; }
+  .or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
+
+  button.google { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; font-weight: 500; }
+  button.google svg { flex: none; }
+
+  .signin-switch { text-align: center; margin: 1.3rem 0 0; font-size: 0.98rem; color: var(--muted); }
+  button.linky.strong { color: var(--ink); font-weight: 600; font-size: inherit; }
+  .account-form .field { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 1rem; }
+  .account-form label { font-weight: 500; font-size: 0.95rem; }
+  .account-form input {
+    font: inherit; font-size: 1rem; padding: 0.6rem 0.8rem; min-height: 2.9rem;
+    border: 1px solid #c9c1b4; border-radius: 8px; background: var(--surface); color: var(--ink);
+  }
+  .field-hint { color: var(--muted); font-size: 0.9rem; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
+  .forgot { margin: 1rem 0 0; }
+  #forgot-form { margin-top: 0.8rem; }
+  .lead { font-size: 1.12rem; color: var(--muted); max-width: 30rem; margin: 0; }
+  /* On a result, the masthead steps out of the way. */
+  body.has-result header.intro { padding: 1.4rem 0 1rem; margin-bottom: 1.4rem; }
+  body.has-result header.intro h1 { font-size: 1.35rem; margin: 0; }
+  body.has-result .lead { display: none; }
+
+  /* Buttons: black or outlined, nothing else. */
+  button, .button {
+    font: inherit; font-weight: 500; font-size: 1rem;
+    min-height: 2.9rem; padding: 0.6rem 1.25rem;
+    border-radius: 8px; border: 1px solid var(--ink);
+    background: var(--ink); color: #fff;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  button.secondary, .button.secondary { background: var(--surface); color: var(--ink); }
+  button:hover, .button:hover { opacity: 0.85; }
+  button:focus-visible, .button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, label.drop:focus-within {
+    outline: 2px solid var(--focus); outline-offset: 3px;
+  }
+
+  /* ---------- Upload ---------- */
+  .panel { padding: 0; }
+  .step-label { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 1rem; }
+  label.drop {
+    display: block; border: 1px dashed #c9c1b4; border-radius: 10px; background: var(--surface);
+    padding: 3rem 1.5rem; text-align: center; cursor: pointer;
+  }
+  label.drop:hover, label.drop.over { border-color: var(--ink); background: #fff; }
+  label.drop .icon { display: none; }
+  label.drop .big { font-size: 1.4rem; font-weight: 600; line-height: 1.2; margin: 0 0 0.3rem; letter-spacing: -0.02em; }
+  label.drop .sub { font-size: 1rem; color: var(--muted); margin: 0 0 1.2rem; }
+  label.drop .fake-button { pointer-events: none; }
+  .chosen {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem;
+    margin: 0.9rem 0 0; padding: 0.8rem 1rem; border-radius: 8px; background: var(--wash); font-size: 0.98rem;
+  }
+  .chosen #chosen-name { font-weight: 600; word-break: break-all; }
+  button.linky {
+    font: inherit; font-size: 0.95rem; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted);
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  button.linky:hover { color: var(--ink); opacity: 1; }
+  .or { text-align: center; color: var(--muted); margin: 1.2rem 0; font-size: 0.9rem; }
+  .center { text-align: center; }
+  textarea {
+    width: 100%; font: inherit; font-size: 0.98rem; padding: 0.9rem; line-height: 1.55;
+    border: 1px solid #c9c1b4; border-radius: 10px; min-height: 14rem; background: var(--surface); color: var(--ink); resize: vertical;
+  }
+  fieldset.context { border: 0; border-top: 1px solid var(--hair); padding: 1.4rem 0 0.2rem; margin: 2rem 0 1.4rem; }
+  .submit-row { margin: 0 0 0.4rem; }
+  .submit-row button { min-width: 14rem; }
+  fieldset.context legend { font-weight: 600; font-size: 0.98rem; padding: 0 0.6rem 0 0; margin-bottom: 0.3rem; }
+  fieldset.context label { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0 0.9rem; font-size: 1rem; }
+  fieldset.context input[type="text"] {
+    font: inherit; font-size: 1rem; padding: 0.45rem 0.7rem; border: 1px solid #c9c1b4; border-radius: 8px; width: 10rem; background: var(--surface); color: var(--ink);
+  }
+  fieldset.context input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--ink); }
+  .trust { font-size: 0.98rem; color: var(--ink); margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--hair); }
+  .trust svg { display: none; }
+  .trust strong { font-weight: 600; }
+
+  /* ---------- Progress ---------- */
+  .orb-wrap { display: flex; justify-content: center; margin: 1.6rem 0 1.4rem; }
+  #orb { width: 76px; height: 76px; }
+
+  ol.steps { list-style: none; padding: 0; margin: 1.2rem 0 0; }
+  ol.steps li { position: relative; font-size: 1.05rem; padding: 0.7rem 0 0.7rem 1.8rem; color: var(--muted); border-top: 1px solid var(--hair); }
+  ol.steps li:last-child { border-bottom: 1px solid var(--hair); }
+  ol.steps li::before {
+    content: ""; position: absolute; left: 0.2rem; top: 50%; transform: translateY(-50%);
+    width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1.5px solid #c9c1b4; background: var(--surface);
+  }
+  ol.steps li.active { color: var(--ink); font-weight: 500; }
+  ol.steps li.active::before { border-color: var(--ink); background: var(--ink); }
+  ol.steps li.done { color: var(--ink); }
+  ol.steps li.done::before { border-color: var(--ink); background: var(--ink); }
+
+  /* ---------- Errors ---------- */
+  .error-box { border: 1px solid var(--hair); border-radius: 10px; padding: 1.5rem; background: var(--surface); }
+  .error-box h2 { margin-top: 0; }
+  .error-box ol { padding-left: 1.2rem; font-size: 1rem; }
+  .error-box li { margin-bottom: 0.7rem; }
+
+  /* ---------- Results ---------- */
+  /* The small print: one line, opened by whoever wants it. */
+  details.disclaimer { margin: 0 0 1.1rem; }
+  /* Below the report it is a footer and earns a rule; above it, it is one
+     quiet line and a second rule under the masthead would just be noise. */
+  #results > details.disclaimer:first-child { margin: -0.4rem 0 1.1rem; }
+  details.disclaimer summary { font-size: 0.88rem; color: var(--muted); font-weight: 400; }
+  details.disclaimer p { font-size: 0.88rem; color: var(--muted); margin: 0.7rem 0 0; }
+  .notice { background: var(--wash); border-left: 3px solid var(--warn); border-radius: 0 10px 10px 0; padding: 0.9rem 1.1rem; margin: 0 0 1.2rem; font-size: 0.98rem; }
+  .banner { background: var(--severe-wash); border-radius: 10px; padding: 0.9rem 1.1rem; margin: 0 0 1rem; }
+  .banner strong { color: var(--severe); font-size: 1rem; font-weight: 600; display: block; text-wrap: balance; }
+  .banner ul:not(:empty) { margin-top: 0.45rem; }
+  .banner ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+  .banner li { margin: 0.1rem 0; font-size: 0.98rem; }
+
+  .meter { border: 1px solid var(--hair); border-radius: 10px; padding: 1.2rem 1.5rem; background: var(--surface); }
+  .meter .eyebrow { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.8rem; }
+  .bar { position: relative; height: 6px; border-radius: 3px; background: var(--hair); overflow: hidden; }
+  .bar .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 3px; background: var(--ink); }
+  .band-standard .fill { background: var(--good); }
+  .band-negotiate .fill { background: var(--warn); }
+  .band-significant .fill { background: var(--bad); }
+  .band-lawyer .fill { background: var(--severe); }
+  .scale { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin: 0.5rem 0 0; }
+  .meter .sentence { font-size: 1.45rem; font-weight: 600; line-height: 1.2; margin: 1rem 0 0.25rem; letter-spacing: -0.02em; }
+  .meter .number { color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+  .verdict { font-size: 1.05rem; margin: 0.9rem 0 0; line-height: 1.5; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 2rem 0 0; }
+  #results h2.count-line { font-size: 1.25rem; margin: 1.5rem 0 0.15rem; }
+
+  .card {
+    position: relative; background: var(--surface); border: 1px solid var(--hair); border-radius: 10px;
+    padding: 1.3rem 1.4rem 1.3rem 1.6rem; margin: 0 0 0.9rem; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #b8b0a3; }
+  .card.nuclear::before { background: var(--severe); }
+  .card.serious::before { background: var(--bad); }
+  .card.worth-fixing::before { background: var(--warn); }
+  .card.minor::before { background: #b8b0a3; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin: 0 0 0.75rem; align-items: center; }
+  .chip { font-size: 0.9rem; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; }
+  .chip.level-nuclear, .chip.level-serious, .chip.level-worth-fixing, .chip.level-minor {
+    font-weight: 600; font-size: 0.86rem; letter-spacing: 0.01em;
+    padding: 0.28rem 0.7rem; border-radius: 6px; color: #fff;
+  }
+  .chip.level-nuclear { background: var(--severe); }
+  .chip.level-serious { background: var(--bad); }
+  .chip.level-worth-fixing { background: var(--warn); }
+  .chip.level-minor { background: #8f877a; }
+  .chip.repeat { border: 1px solid var(--hair); color: var(--muted); }
+  .chip.level-nuclear::before, .chip.level-serious::before, .chip.level-worth-fixing::before, .chip.level-minor::before { content: none; }
+  .card p { margin-bottom: 0.4rem; }
+  details { margin-top: 0.6rem; }
+  summary { cursor: pointer; font-weight: 500; font-size: 0.95rem; padding: 0.3rem 0; list-style: none; display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #c9c1b4; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: none; }
+  blockquote { margin: 0.8rem 0; padding: 0.9rem 1rem; border-radius: 8px; background: var(--wash); font-size: 0.95rem; line-height: 1.6; white-space: pre-wrap; color: var(--ink); }
+  .kicker { font-weight: 600; margin: 0.9rem 0 0.1rem; font-size: 0.92rem; }
+  .link-note { font-size: 0.88rem; color: var(--muted); word-break: break-all; margin-top: 1.6rem; }
+
+  /* ---------- Price, before anyone uploads ---------- */
+  .price-note { font-size: 0.98rem; margin: 1.4rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--hair); }
+  .price-note strong { font-weight: 600; }
+  .price-note a { color: var(--muted); }
+
+  /* ---------- Counts ---------- */
+  .count-line { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.2rem; letter-spacing: -0.01em; }
+  .checks-line { font-size: 0.95rem; color: var(--muted); margin: 0 0 0.8rem; }
+
+  /* ---------- The free view: how many, and how bad ---------- */
+  .tally { list-style: none; padding: 0; margin: 0 0 1.6rem; }
+  .tally li {
+    display: flex; align-items: baseline; gap: 0.9rem;
+    padding: 0.5rem 0; border-top: 1px solid var(--hair);
+  }
+  .tally li:last-child { border-bottom: 1px solid var(--hair); }
+  .tally .swatch {
+    flex: none; align-self: center; width: 0.85rem; height: 0.85rem; border-radius: 3px; background: #b8b0a3;
+  }
+  .tally .n { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1.7rem; letter-spacing: -0.02em; }
+  .tally .what { font-size: 1.02rem; }
+  .tally li.nuclear .swatch { background: var(--severe); }
+  .tally li.serious .swatch { background: var(--bad); }
+  .tally li.worth-fixing .swatch { background: var(--warn); }
+  .tally li.minor .swatch { background: #8f877a; }
+  .tally li.nuclear .n, .tally li.nuclear .what { color: var(--severe); }
+  .tally li.nuclear .what { font-weight: 600; }
+
+  .buy { border: 1px solid var(--ink); border-radius: 10px; background: var(--surface); padding: 1.3rem 1.5rem; margin: 1.2rem 0 0; }
+  .buy h3 { margin: 0 0 0.7rem; font-size: 1.3rem; }
+  .buy #buy-bullets { list-style: none; padding: 0; margin: 0 0 1.3rem; }
+  .buy #buy-bullets li { position: relative; padding: 0.45rem 0 0.45rem 1.6rem; border-top: 1px solid var(--hair); font-size: 0.98rem; }
+  .buy #buy-bullets li::before { content: ""; position: absolute; left: 0.25rem; top: 1.1rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ink); }
+
+  /* Already bought more than one: spend one rather than buy again. */
+  .have { border: 1px solid var(--ink); border-radius: 10px; padding: 1rem 1.2rem; margin: 0 0 1.3rem; background: var(--wash); }
+  .have-line { font-weight: 600; margin: 0 0 0.7rem; }
+  .have button { width: 100%; min-height: 3rem; }
+
+  /* The three ways to pay. */
+  ul.plans { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; }
+  ul.plans li { border: 1px solid var(--hair); border-radius: 10px; padding: 1rem 1.1rem; background: var(--bg); }
+  ul.plans li.best { border-color: var(--ink); background: var(--surface); }
+  .plan-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; margin: 0 0 0.2rem; }
+  .plan-name { font-weight: 600; font-size: 1.05rem; }
+  .plan-price { font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; margin-left: auto; }
+  .plan-per { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  .plan-blurb { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.8rem; }
+  ul.plans button { width: 100%; min-height: 3rem; font-size: 1rem; }
+  .buy .sample-line { text-align: center; margin: 0.9rem 0 0; font-size: 0.95rem; }
+  .buy .checkout-note { margin: 0.9rem 0 0; text-align: center; font-size: 0.95rem; color: var(--muted); }
+  .buy button[disabled] { opacity: 0.6; cursor: default; }
+
+  .waiting { border: 1px solid var(--hair); border-radius: 10px; background: var(--surface); padding: 1.3rem 1.5rem; margin: 1.2rem 0 0; }
+  .waiting-head { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.3rem; letter-spacing: -0.01em; }
+  .waiting-sub { color: var(--muted); font-size: 0.98rem; margin: 0; }
+  .waiting a { color: var(--ink); }
+
+  /* ---------- Keeping a copy ---------- */
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .keep { border-top: 1px solid var(--hair); margin: 2rem 0 0; padding: 1.4rem 0 0; }
+  .keep-title { font-weight: 600; margin: 0 0 0.3rem; font-size: 1.05rem; }
+  .keep-sub { color: var(--muted); font-size: 0.98rem; margin: 0 0 1rem; }
+  .keep-form { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .keep-form input {
+    flex: 1 1 14rem; font: inherit; font-size: 1rem; padding: 0.6rem 0.8rem;
+    border: 1px solid #c9c1b4; border-radius: 8px; background: var(--surface); color: var(--ink); min-height: 2.9rem;
+  }
+  .keep-note { margin: 0.9rem 0 0; font-size: 0.98rem; }
+  .keep-note.ok { color: var(--good); font-weight: 500; }
+
+  /* ---------- Your reports ---------- */
+  .account-sub { color: var(--muted); font-size: 0.98rem; margin: 0 0 1.4rem; }
+  .account-empty { color: var(--muted); }
+
+  #privacy h3 { font-size: 1.05rem; margin: 1.6rem 0 0.3rem; }
+  #privacy p { max-width: 34rem; }
+  .privacy-lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.5rem; }
+  .privacy-note { color: var(--muted); font-size: 0.9rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--hair); }
+  ul.report-list { list-style: none; padding: 0; margin: 0 0 1.6rem; }
+  ul.report-list li { border-top: 1px solid var(--hair); }
+  ul.report-list li:last-child { border-bottom: 1px solid var(--hair); }
+  ul.report-list a {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
+    padding: 0.9rem 0; text-decoration: none;
+  }
+  ul.report-list a:hover .report-when { text-decoration: underline; }
+  .report-when { font-weight: 600; font-size: 1.02rem; }
+  .report-what { color: var(--muted); font-size: 0.95rem; }
+  .report-band { font-size: 0.86rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 6px; color: #fff; background: #8f877a; }
+  .report-band.band-standard { background: var(--good); }
+  .report-band.band-negotiate { background: var(--warn); }
+  .report-band.band-significant { background: var(--bad); }
+  .report-band.band-lawyer { background: var(--severe); }
+
+  /* ---------- A lease with nothing in it ---------- */
+  .clean-block { border: 1px solid var(--hair); border-radius: 10px; background: var(--surface); padding: 1.4rem 1.5rem; margin: 0 0 1.4rem; }
+  .clean-block h3 { margin: 0 0 0.6rem; }
+  .clean-block ul { list-style: none; padding: 0; margin: 0.6rem 0 0; columns: 2; column-gap: 1.6rem; }
+  .clean-block li { padding: 0.3rem 0 0.3rem 1.3rem; position: relative; font-size: 0.95rem; break-inside: avoid; }
+  .clean-block li::before { content: ""; position: absolute; left: 0; top: 0.75rem; width: 0.5rem; height: 0.28rem; border-left: 2px solid var(--good); border-bottom: 2px solid var(--good); transform: rotate(-45deg); }
+
+  /* ---------- The sample ---------- */
+  .sample-bar { background: var(--ink); color: #fff; border-radius: 10px; padding: 1.1rem 1.25rem; margin: 0 0 1.4rem; }
+  .sample-bar strong { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+  .sample-bar p { margin: 0; font-size: 0.95rem; opacity: 0.85; }
+  .sample-bar a { color: #fff; }
+
+  @media print {
+    body { font-size: 12pt; }
+    header.intro, .actions, #upload, #progress, .buy, .sample-bar { display: none !important; }
+    .card { break-inside: avoid; }
+    summary { display: none; }
+    details > * { display: block; }
+    details.disclaimer { border-top: 1px solid #999; }
+  }
+  @media (max-width: 480px) {
+    html { font-size: 17px; }
+    label.drop { padding: 2.2rem 1rem; }
+    .meter { padding: 1.1rem 1.1rem 1rem; }
+    .clean-block ul { columns: 1; }
+  }
+
+/* ---------------------------------------------------------------------------
+ * The top bar, the pitch and the hero.
+ *
+ * Added for the 2026-09-18 landing page. Everything here is built from the
+ * tokens already declared at the top of this file — no new colour and no new
+ * font — so the new page sits in the same world as the report it leads to.
+ * ------------------------------------------------------------------------ */
+
+.chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.1rem 1.25rem;
+}
+
+.mark {
+  display: inline-flex;
+  gap: 0.36rem;
+  align-items: baseline;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-size: 1.02rem;
+}
+.mark-strong { font-weight: 700; }
+.mark:hover { text-decoration: none; }
+
+/* Reserves its own width before it knows who is reading, so the bar does not
+   jump when the answer arrives. */
+.account-link {
+  min-width: 5.5rem;
+  text-align: right;
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.account-link:hover { color: var(--ink); text-decoration: underline; }
+
+.landing { max-width: 62rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+.pitch { max-width: 34rem; margin: 2.4rem 0 2rem; }
+.pitch h1 {
+  font-size: clamp(2rem, 5.2vw, 3.1rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  margin: 0 0 0.9rem;
+}
+.pitch .lead {
+  font-size: clamp(1.02rem, 2.1vw, 1.18rem);
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* --- The hero: a real report, shown as one --------------------------------- */
+
+.hero { margin: 0 0 2.6rem; }
+
+.hero-paper {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 1.15rem 1.15rem 0.9rem;
+  box-shadow: 0 1px 2px rgba(26, 24, 21, 0.04), 0 12px 28px -18px rgba(26, 24, 21, 0.32);
+}
+
+.hero-meter { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem 0.9rem; align-items: center; }
+.hero-bar { grid-column: 1 / -1; height: 7px; border-radius: 999px; background: var(--wash); overflow: hidden; }
+.hero-fill { height: 100%; border-radius: 999px; background: var(--bad); }
+.hero-meter.band-lawyer .hero-fill { background: var(--severe); }
+.hero-meter.band-significant .hero-fill { background: var(--bad); }
+.hero-meter.band-negotiate .hero-fill { background: var(--warn); }
+.hero-meter.band-standard .hero-fill { background: var(--good); }
+
+.hero-score { margin: 0.15rem 0 0; display: flex; align-items: baseline; gap: 0.35rem; }
+.hero-score strong { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+.hero-score span { font-size: 0.85rem; color: var(--muted); }
+.hero-sentence { margin: 0.15rem 0 0; text-align: right; font-size: 0.92rem; color: var(--muted); }
+
+.hero-findings { list-style: none; margin: 0.9rem 0 0; padding: 0; display: grid; gap: 0.7rem; }
+.hero-finding { border-top: 1px solid var(--hair); padding-top: 0.75rem; }
+.hero-finding h3 { margin: 0.45rem 0 0.25rem; font-size: 1.02rem; font-weight: 600; letter-spacing: -0.01em; }
+.hero-finding p { margin: 0 0 0.45rem; font-size: 0.95rem; line-height: 1.5; }
+.hero-finding blockquote {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  background: var(--wash);
+  border-radius: 8px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--muted);
+  /* The quote is evidence, not the point: two lines is enough to prove it
+     came from a real lease without turning the hero into the report. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hero-more { margin: 0.8rem 0 0; padding-top: 0.7rem; border-top: 1px solid var(--hair); font-size: 0.88rem; color: var(--muted); }
+.hero-caption { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+/* Side by side once there is room for both to be read. */
+@media (min-width: 62rem) {
+  .landing { padding-top: 0.5rem; }
+  .pitch { margin-top: 3.4rem; }
+}
+
+.account-actions { display: inline-flex; align-items: center; gap: 0.75rem; }
+/* Clerk's own components are left unstyled on purpose: targeting their
+   internal class names couples us to their DOM, and Clerk warns in the
+   console when we do. */
+button.account-link { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+
+/* The step between the score and the paywall. */
+.gate {
+  background: var(--surface);
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  padding: 1.3rem 1.25rem;
+  margin: 1.6rem 0;
+}
+.gate h3 { margin: 0 0 0.4rem; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
+.gate p { margin: 0 0 0.9rem; color: var(--muted); line-height: 1.55; }
+.gate .form-actions { margin: 0 0 0.6rem; }
+.gate-alt { font-size: 0.95rem; margin: 0 0 0.9rem !important; }
+.gate-note { font-size: 0.88rem; margin: 0 !important; }
+
+/* Clerk's own sign-in and sign-up pages, given room inside our layout. */
+.auth-page { display: flex; justify-content: center; padding-top: 2.5rem; padding-bottom: 4rem; }

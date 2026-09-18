@@ -1,0 +1,16 @@
+node_modules/
+api/data/
+engine/test/corpus/
+.env
+.env.local
+.next/
+site/.next/
+next-env.d.ts
+.tsbuildinfo
+
+# Clerk CLI writes vendor agent docs here; not ours to version.
+site/.agents/
+site/skills-lock.json
+
+# macOS
+.DS_Store

@@ -1,0 +1,264 @@
+{
+  "score": {
+    "overall": 100,
+    "band": "lawyer",
+    "aggregate_component": 100,
+    "nuclear_floor": 76,
+    "missing_component": 0,
+    "category_scores": {
+      "deposit": 24,
+      "termination": 0,
+      "renewal": 0,
+      "fees": 0,
+      "rent": 0,
+      "maintenance": 0,
+      "liability": 0,
+      "indemnity": 14,
+      "dispute": 0,
+      "rights_waiver": 0,
+      "entry": 0,
+      "use": 0,
+      "sublease_specific": 96
+    },
+    "total_exposure_cents": 200000,
+    "flag_counts": {
+      "tier1": 3,
+      "tier2": 2,
+      "tier3": 0,
+      "tier4": 0,
+      "nuclear": 1
+    }
+  },
+  "flags": [
+    {
+      "id": "f7ffff653526dbcc",
+      "rule_id": "SUB_MASTER_NOT_ATTACHED",
+      "category": "sublease_specific",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "2. MASTER LEASE. This Sublease is subject to all terms of the Master Lease. Subtenant shall comply with every obligation of the Master Lease as if Subtenant were the tenant named in it.",
+      "span": {
+        "start": 303,
+        "end": 488,
+        "page": null
+      },
+      "headline": "You are bound by a master lease you have not seen",
+      "plain_english": "The sublease makes you follow the master lease, but that document is not attached.",
+      "why_it_matters": "The master lease may ban pets, limit guests, or impose fees you know nothing about. Agreeing to follow it blind means agreeing to terms you cannot read.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 4,
+        "likelihood": 1,
+        "asymmetry": 1.5,
+        "raw": 1.2,
+        "normalized": 80,
+        "band": "lawyer"
+      },
+      "redline": {
+        "action": "request_disclosure",
+        "ask": "Ask for a copy of the master lease before signing — you are agreeing to terms you have not seen.",
+        "suggested_language": null,
+        "fallback": null,
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_MASTER_LEASE"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "acc9827712ed049a",
+      "rule_id": "SUB_MASTER_LEASE_INDEMNITY",
+      "category": "sublease_specific",
+      "tier": 2,
+      "nuclear": true,
+      "excerpt": "6. INDEMNITY. Subtenant shall indemnify and hold Sublessor harmless from any claims, costs, or losses arising from Subtenant's occupancy or any breach of the Master Lease caused by Subtenant.",
+      "span": {
+        "start": 1002,
+        "end": 1193,
+        "page": null
+      },
+      "headline": "You cover obligations under a lease you have not seen",
+      "plain_english": "You promise to cover the sublessor for anything owed under the master lease, but that document has not been provided to you.",
+      "why_it_matters": "The master lease may contain fees, restrictions, or penalties you know nothing about. If the sublessor is charged under it, this clause passes the cost to you.",
+      "exposure": {
+        "basis": "uncapped",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": true,
+        "worst_case_note": "unlimited — obligations under a lease you have not seen"
+      },
+      "scoring": {
+        "severity": 5,
+        "likelihood": 0.5,
+        "asymmetry": 1.5,
+        "raw": 0.75,
+        "normalized": 50,
+        "band": "negotiate"
+      },
+      "redline": {
+        "action": "request_disclosure",
+        "ask": "Provide a copy of the master lease, and limit the indemnity to obligations you have seen and to your own conduct.",
+        "suggested_language": null,
+        "fallback": "Limit the indemnity to your own conduct during the sublease term, regardless of what the master lease says.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_SUBLESSOR_INDEMNITY"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "aeae9c597bc8d1f5",
+      "rule_id": "DEP_NO_ITEMIZATION",
+      "category": "deposit",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "4. SECURITY DEPOSIT. Subtenant shall pay a security deposit of $2,000.00 to Sublessor. Sublessor shall hold the deposit until the end of the sublease term and return it within 30 days after Subtenant vacates, less any deductions.",
+      "span": {
+        "start": 653,
+        "end": 882,
+        "page": null
+      },
+      "headline": "No itemized list of deposit deductions",
+      "plain_english": "The lease does not require the landlord to list what was deducted from your deposit and why.",
+      "why_it_matters": "A single line saying 'cleaning and repairs' can absorb the whole deposit with nothing to check it against. Itemization is what makes a deduction disputable.",
+      "exposure": {
+        "basis": "deposit",
+        "multiple_of_rent": 1,
+        "amount_cents": 200000,
+        "is_uncapped": false,
+        "worst_case_note": "your full deposit (1 month of rent)"
+      },
+      "scoring": {
+        "severity": 2,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.48,
+        "normalized": 32,
+        "band": "negotiate"
+      },
+      "redline": {
+        "action": "add_cap",
+        "ask": "Add a requirement that any deduction come with an itemized statement and receipts.",
+        "suggested_language": null,
+        "fallback": "Itemized statement only.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_DEPOSIT"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "edcd2462c05df46d",
+      "rule_id": "SUB_DEPOSIT_HELD_BY_SUBLESSOR",
+      "category": "sublease_specific",
+      "tier": 1,
+      "nuclear": false,
+      "excerpt": "4. SECURITY DEPOSIT. Subtenant shall pay a security deposit of $2,000.00 to Sublessor. Sublessor shall hold the deposit until the end of the sublease term and return it within 30 days after Subtenant vacates, less any deductions.",
+      "span": {
+        "start": 653,
+        "end": 882,
+        "page": null
+      },
+      "headline": "Your deposit is held by the sublessor, not the owner",
+      "plain_english": "The person you are subletting from keeps your deposit personally.",
+      "why_it_matters": "If the sublessor moves away, runs short of money, or disputes the condition, your deposit depends on them alone. There is no building owner behind it.",
+      "exposure": {
+        "basis": "deposit",
+        "multiple_of_rent": 1,
+        "amount_cents": 200000,
+        "is_uncapped": false,
+        "worst_case_note": "your full deposit (1 month of rent)"
+      },
+      "scoring": {
+        "severity": 2,
+        "likelihood": 0.8,
+        "asymmetry": 1.5,
+        "raw": 0.48,
+        "normalized": 32,
+        "band": "negotiate"
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Have the deposit held by the owner or in a separate account, with the return obligation stated in writing.",
+        "suggested_language": null,
+        "fallback": "Reduce the deposit to half a month's rent.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_DEPOSIT"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    },
+    {
+      "id": "ddd70a425bbc00b8",
+      "rule_id": "IND_ONE_WAY",
+      "category": "indemnity",
+      "tier": 2,
+      "nuclear": false,
+      "excerpt": "6. INDEMNITY. Subtenant shall indemnify and hold Sublessor harmless from any claims, costs, or losses arising from Subtenant's occupancy or any breach of the Master Lease caused by Subtenant.",
+      "span": {
+        "start": 1002,
+        "end": 1193,
+        "page": null
+      },
+      "headline": "You cover the landlord; they do not cover you",
+      "plain_english": "You promise to cover the landlord's losses, but the lease contains no matching promise from the landlord to you.",
+      "why_it_matters": "If the landlord's contractor damages your belongings, nothing in the lease obliges the landlord to make you whole. The protection runs in one direction only.",
+      "exposure": {
+        "basis": "non_monetary",
+        "multiple_of_rent": null,
+        "amount_cents": null,
+        "is_uncapped": false,
+        "worst_case_note": "affects what you can do rather than a fixed dollar amount"
+      },
+      "scoring": {
+        "severity": 3,
+        "likelihood": 0.4,
+        "asymmetry": 1.5,
+        "raw": 0.36,
+        "normalized": 24,
+        "band": "standard"
+      },
+      "redline": {
+        "action": "replace",
+        "ask": "Make the indemnity mutual so the Landlord indemnifies you for claims arising from the Landlord's own conduct.",
+        "suggested_language": null,
+        "fallback": "Add a carve-out excluding claims caused by the Landlord or its agents.",
+        "post_signing_note": null
+      },
+      "detection": {
+        "method": "pattern",
+        "pattern_ids": [
+          "P_INDEMNIFY"
+        ],
+        "llm_classification": null,
+        "llm_confidence": null
+      }
+    }
+  ]
+}

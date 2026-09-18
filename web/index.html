@@ -1,0 +1,1701 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspect My Lease</title>
+<meta name="description" content="Upload your lease and get a plain-English check of anything that could cost you money or put you at risk.">
+<!-- Replaced by the server per route: a canonical tag on an indexable page,
+     a robots noindex tag on /r/. See lib/routes.ts. -->
+<!--head:indexing-->
+<!-- Replaced by the server with the price and what it buys, from lib/pricing.ts.
+     It is in the markup rather than fetched so the number is readable before
+     anyone uploads anything. See app.ts. -->
+<!--pricing-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #fffdf9;
+    --ink: #1a1815;
+    --muted: #6f6a62;
+    --hair: #e6e0d6;
+    --wash: #f3efe7;
+    --good: #1f8a4c;
+    --warn: #b7791f;
+    --bad: #c8412a;
+    --severe: #a11d1d;
+    --severe-wash: #f9ebe7;
+    --focus: #111111;
+    --font: "Figtree", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color-scheme: light only;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 19px; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 40rem; margin: 0 auto; padding: 0 1.25rem 6rem; }
+  h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; font-weight: 600; }
+  h1 { font-size: 2.3rem; line-height: 1.1; margin: 0 0 0.7rem; }
+  h2 { font-size: 1.3rem; line-height: 1.25; margin: 2.5rem 0 1rem; }
+  h3 { font-size: 1.15rem; line-height: 1.3; margin: 0 0 0.4rem; }
+  p { margin: 0 0 1rem; }
+  a { color: var(--ink); }
+  [hidden] { display: none !important; }
+  .muted { color: var(--muted); }
+
+  header.intro { padding: 3rem 0 2rem; border-bottom: 1px solid var(--hair); margin-bottom: 2rem; position: relative; }
+  .corner { position: absolute; top: 1rem; right: 0; margin: 0; font-size: 0.95rem; }
+  .corner a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+  .corner a:hover { color: var(--ink); }
+  body.has-result .corner { top: 0.5rem; }
+
+  /* The sign-in card. One column, generous, nothing competing with the
+     two fields and the button. */
+  .signin {
+    border: 1px solid var(--hair); border-radius: 14px; background: var(--surface);
+    padding: 2rem 2rem 1.8rem; margin: 0 auto 2rem; max-width: 26rem;
+  }
+  .signin-title { font-size: 1.9rem; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 0.2rem; line-height: 1.1; }
+  .signin-sub { color: var(--muted); font-size: 1rem; margin: 0 0 1.6rem; }
+  .signin .account-form .field { margin-bottom: 1.1rem; }
+  /* Not keyed to the input's type: revealing the password changes it to
+     "text", and a width rule keyed to the type would drop out underneath. */
+  .signin .account-form input { width: 100%; }
+
+  /* The eye that shows the password. Inside the box, on the right. */
+  .with-reveal { position: relative; display: block; }
+  .with-reveal input { padding-right: 3rem; }
+  .reveal {
+    position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
+    min-height: 0; padding: 0.45rem; border: 0; background: none; color: var(--muted); border-radius: 6px;
+  }
+  .reveal:hover { color: var(--ink); opacity: 1; background: var(--wash); }
+  .reveal svg { width: 20px; height: 20px; display: block; }
+  .reveal[aria-pressed="true"] svg { color: var(--ink); }
+  .reveal .slash { display: none; }
+  .reveal[aria-pressed="true"] .slash { display: block; }
+
+  .forgot-row { display: flex; justify-content: flex-end; margin: -0.4rem 0 1.2rem; }
+  .signin .form-actions button { width: 100%; }
+  .signin .form-actions { margin-bottom: 0; }
+
+  /* The divider between the two ways in. */
+  .or-divider { display: flex; align-items: center; gap: 0.9rem; color: var(--muted); font-size: 0.9rem; margin: 1.3rem 0; }
+  .or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--hair); }
+
+  button.google { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; font-weight: 500; }
+  button.google svg { flex: none; }
+
+  .signin-switch { text-align: center; margin: 1.3rem 0 0; font-size: 0.98rem; color: var(--muted); }
+  button.linky.strong { color: var(--ink); font-weight: 600; font-size: inherit; }
+  .account-form .field { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 1rem; }
+  .account-form label { font-weight: 500; font-size: 0.95rem; }
+  .account-form input {
+    font: inherit; font-size: 1rem; padding: 0.6rem 0.8rem; min-height: 2.9rem;
+    border: 1px solid #c9c1b4; border-radius: 8px; background: var(--surface); color: var(--ink);
+  }
+  .field-hint { color: var(--muted); font-size: 0.9rem; }
+  .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
+  .forgot { margin: 1rem 0 0; }
+  #forgot-form { margin-top: 0.8rem; }
+  .lead { font-size: 1.12rem; color: var(--muted); max-width: 30rem; margin: 0; }
+  /* On a result, the masthead steps out of the way. */
+  body.has-result header.intro { padding: 1.4rem 0 1rem; margin-bottom: 1.4rem; }
+  body.has-result header.intro h1 { font-size: 1.35rem; margin: 0; }
+  body.has-result .lead { display: none; }
+
+  /* Buttons: black or outlined, nothing else. */
+  button, .button {
+    font: inherit; font-weight: 500; font-size: 1rem;
+    min-height: 2.9rem; padding: 0.6rem 1.25rem;
+    border-radius: 8px; border: 1px solid var(--ink);
+    background: var(--ink); color: #fff;
+    cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  button.secondary, .button.secondary { background: var(--surface); color: var(--ink); }
+  button:hover, .button:hover { opacity: 0.85; }
+  button:focus-visible, .button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, label.drop:focus-within {
+    outline: 2px solid var(--focus); outline-offset: 3px;
+  }
+
+  /* ---------- Upload ---------- */
+  .panel { padding: 0; }
+  .step-label { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 1rem; }
+  label.drop {
+    display: block; border: 1px dashed #c9c1b4; border-radius: 10px; background: var(--surface);
+    padding: 3rem 1.5rem; text-align: center; cursor: pointer;
+  }
+  label.drop:hover, label.drop.over { border-color: var(--ink); background: #fff; }
+  label.drop .icon { display: none; }
+  label.drop .big { font-size: 1.4rem; font-weight: 600; line-height: 1.2; margin: 0 0 0.3rem; letter-spacing: -0.02em; }
+  label.drop .sub { font-size: 1rem; color: var(--muted); margin: 0 0 1.2rem; }
+  label.drop .fake-button { pointer-events: none; }
+  .chosen {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.9rem;
+    margin: 0.9rem 0 0; padding: 0.8rem 1rem; border-radius: 8px; background: var(--wash); font-size: 0.98rem;
+  }
+  .chosen #chosen-name { font-weight: 600; word-break: break-all; }
+  button.linky {
+    font: inherit; font-size: 0.95rem; min-height: 0; padding: 0; border: 0; background: none; color: var(--muted);
+    text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  button.linky:hover { color: var(--ink); opacity: 1; }
+  .or { text-align: center; color: var(--muted); margin: 1.2rem 0; font-size: 0.9rem; }
+  .center { text-align: center; }
+  textarea {
+    width: 100%; font: inherit; font-size: 0.98rem; padding: 0.9rem; line-height: 1.55;
+    border: 1px solid #c9c1b4; border-radius: 10px; min-height: 14rem; background: var(--surface); color: var(--ink); resize: vertical;
+  }
+  fieldset.context { border: 0; border-top: 1px solid var(--hair); padding: 1.4rem 0 0.2rem; margin: 2rem 0 1.4rem; }
+  .submit-row { margin: 0 0 0.4rem; }
+  .submit-row button { min-width: 14rem; }
+  fieldset.context legend { font-weight: 600; font-size: 0.98rem; padding: 0 0.6rem 0 0; margin-bottom: 0.3rem; }
+  fieldset.context label { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0 0.9rem; font-size: 1rem; }
+  fieldset.context input[type="text"] {
+    font: inherit; font-size: 1rem; padding: 0.45rem 0.7rem; border: 1px solid #c9c1b4; border-radius: 8px; width: 10rem; background: var(--surface); color: var(--ink);
+  }
+  fieldset.context input[type="checkbox"] { width: 1.15rem; height: 1.15rem; accent-color: var(--ink); }
+  .trust { font-size: 0.98rem; color: var(--ink); margin: 0; padding: 1rem 0 0; border-top: 1px solid var(--hair); }
+  .trust svg { display: none; }
+  .trust strong { font-weight: 600; }
+
+  /* ---------- Progress ---------- */
+  .orb-wrap { display: flex; justify-content: center; margin: 1.6rem 0 1.4rem; }
+  #orb { width: 76px; height: 76px; }
+
+  ol.steps { list-style: none; padding: 0; margin: 1.2rem 0 0; }
+  ol.steps li { position: relative; font-size: 1.05rem; padding: 0.7rem 0 0.7rem 1.8rem; color: var(--muted); border-top: 1px solid var(--hair); }
+  ol.steps li:last-child { border-bottom: 1px solid var(--hair); }
+  ol.steps li::before {
+    content: ""; position: absolute; left: 0.2rem; top: 50%; transform: translateY(-50%);
+    width: 0.6rem; height: 0.6rem; border-radius: 50%; border: 1.5px solid #c9c1b4; background: var(--surface);
+  }
+  ol.steps li.active { color: var(--ink); font-weight: 500; }
+  ol.steps li.active::before { border-color: var(--ink); background: var(--ink); }
+  ol.steps li.done { color: var(--ink); }
+  ol.steps li.done::before { border-color: var(--ink); background: var(--ink); }
+
+  /* ---------- Errors ---------- */
+  .error-box { border: 1px solid var(--hair); border-radius: 10px; padding: 1.5rem; background: var(--surface); }
+  .error-box h2 { margin-top: 0; }
+  .error-box ol { padding-left: 1.2rem; font-size: 1rem; }
+  .error-box li { margin-bottom: 0.7rem; }
+
+  /* ---------- Results ---------- */
+  /* The small print: one line, opened by whoever wants it. */
+  details.disclaimer { margin: 0 0 1.1rem; }
+  /* Below the report it is a footer and earns a rule; above it, it is one
+     quiet line and a second rule under the masthead would just be noise. */
+  #results > details.disclaimer:first-child { margin: -0.4rem 0 1.1rem; }
+  details.disclaimer summary { font-size: 0.88rem; color: var(--muted); font-weight: 400; }
+  details.disclaimer p { font-size: 0.88rem; color: var(--muted); margin: 0.7rem 0 0; }
+  .notice { background: var(--wash); border-left: 3px solid var(--warn); border-radius: 0 10px 10px 0; padding: 0.9rem 1.1rem; margin: 0 0 1.2rem; font-size: 0.98rem; }
+  .banner { background: var(--severe-wash); border-radius: 10px; padding: 0.9rem 1.1rem; margin: 0 0 1rem; }
+  .banner strong { color: var(--severe); font-size: 1rem; font-weight: 600; display: block; text-wrap: balance; }
+  .banner ul:not(:empty) { margin-top: 0.45rem; }
+  .banner ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+  .banner li { margin: 0.1rem 0; font-size: 0.98rem; }
+
+  .meter { border: 1px solid var(--hair); border-radius: 10px; padding: 1.2rem 1.5rem; background: var(--surface); }
+  .meter .eyebrow { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.8rem; }
+  .bar { position: relative; height: 6px; border-radius: 3px; background: var(--hair); overflow: hidden; }
+  .bar .fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 3px; background: var(--ink); }
+  .band-standard .fill { background: var(--good); }
+  .band-negotiate .fill { background: var(--warn); }
+  .band-significant .fill { background: var(--bad); }
+  .band-lawyer .fill { background: var(--severe); }
+  .scale { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin: 0.5rem 0 0; }
+  .meter .sentence { font-size: 1.45rem; font-weight: 600; line-height: 1.2; margin: 1rem 0 0.25rem; letter-spacing: -0.02em; }
+  .meter .number { color: var(--muted); margin: 0; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+  .verdict { font-size: 1.05rem; margin: 0.9rem 0 0; line-height: 1.5; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 2rem 0 0; }
+  #results h2.count-line { font-size: 1.25rem; margin: 1.5rem 0 0.15rem; }
+
+  .card {
+    position: relative; background: var(--surface); border: 1px solid var(--hair); border-radius: 10px;
+    padding: 1.3rem 1.4rem 1.3rem 1.6rem; margin: 0 0 0.9rem; overflow: hidden;
+  }
+  .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: #b8b0a3; }
+  .card.nuclear::before { background: var(--severe); }
+  .card.serious::before { background: var(--bad); }
+  .card.worth-fixing::before { background: var(--warn); }
+  .card.minor::before { background: #b8b0a3; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem 0.8rem; margin: 0 0 0.75rem; align-items: center; }
+  .chip { font-size: 0.9rem; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; }
+  .chip.level-nuclear, .chip.level-serious, .chip.level-worth-fixing, .chip.level-minor {
+    font-weight: 600; font-size: 0.86rem; letter-spacing: 0.01em;
+    padding: 0.28rem 0.7rem; border-radius: 6px; color: #fff;
+  }
+  .chip.level-nuclear { background: var(--severe); }
+  .chip.level-serious { background: var(--bad); }
+  .chip.level-worth-fixing { background: var(--warn); }
+  .chip.level-minor { background: #8f877a; }
+  .chip.repeat { border: 1px solid var(--hair); color: var(--muted); }
+  .chip.level-nuclear::before, .chip.level-serious::before, .chip.level-worth-fixing::before, .chip.level-minor::before { content: none; }
+  .card p { margin-bottom: 0.4rem; }
+  details { margin-top: 0.6rem; }
+  summary { cursor: pointer; font-weight: 500; font-size: 0.95rem; padding: 0.3rem 0; list-style: none; display: inline-flex; align-items: center; gap: 0.45rem; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #c9c1b4; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: none; }
+  blockquote { margin: 0.8rem 0; padding: 0.9rem 1rem; border-radius: 8px; background: var(--wash); font-size: 0.95rem; line-height: 1.6; white-space: pre-wrap; color: var(--ink); }
+  .kicker { font-weight: 600; margin: 0.9rem 0 0.1rem; font-size: 0.92rem; }
+  .link-note { font-size: 0.88rem; color: var(--muted); word-break: break-all; margin-top: 1.6rem; }
+
+  /* ---------- Price, before anyone uploads ---------- */
+  .price-note { font-size: 0.98rem; margin: 1.4rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--hair); }
+  .price-note strong { font-weight: 600; }
+  .price-note a { color: var(--muted); }
+
+  /* ---------- Counts ---------- */
+  .count-line { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.2rem; letter-spacing: -0.01em; }
+  .checks-line { font-size: 0.95rem; color: var(--muted); margin: 0 0 0.8rem; }
+
+  /* ---------- The free view: how many, and how bad ---------- */
+  .tally { list-style: none; padding: 0; margin: 0 0 1.6rem; }
+  .tally li {
+    display: flex; align-items: baseline; gap: 0.9rem;
+    padding: 0.5rem 0; border-top: 1px solid var(--hair);
+  }
+  .tally li:last-child { border-bottom: 1px solid var(--hair); }
+  .tally .swatch {
+    flex: none; align-self: center; width: 0.85rem; height: 0.85rem; border-radius: 3px; background: #b8b0a3;
+  }
+  .tally .n { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 1.7rem; letter-spacing: -0.02em; }
+  .tally .what { font-size: 1.02rem; }
+  .tally li.nuclear .swatch { background: var(--severe); }
+  .tally li.serious .swatch { background: var(--bad); }
+  .tally li.worth-fixing .swatch { background: var(--warn); }
+  .tally li.minor .swatch { background: #8f877a; }
+  .tally li.nuclear .n, .tally li.nuclear .what { color: var(--severe); }
+  .tally li.nuclear .what { font-weight: 600; }
+
+  .buy { border: 1px solid var(--ink); border-radius: 10px; background: var(--surface); padding: 1.3rem 1.5rem; margin: 1.2rem 0 0; }
+  .buy h3 { margin: 0 0 0.7rem; font-size: 1.3rem; }
+  .buy #buy-bullets { list-style: none; padding: 0; margin: 0 0 1.3rem; }
+  .buy #buy-bullets li { position: relative; padding: 0.45rem 0 0.45rem 1.6rem; border-top: 1px solid var(--hair); font-size: 0.98rem; }
+  .buy #buy-bullets li::before { content: ""; position: absolute; left: 0.25rem; top: 1.1rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--ink); }
+
+  /* Already bought more than one: spend one rather than buy again. */
+  .have { border: 1px solid var(--ink); border-radius: 10px; padding: 1rem 1.2rem; margin: 0 0 1.3rem; background: var(--wash); }
+  .have-line { font-weight: 600; margin: 0 0 0.7rem; }
+  .have button { width: 100%; min-height: 3rem; }
+
+  /* The three ways to pay. */
+  ul.plans { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; }
+  ul.plans li { border: 1px solid var(--hair); border-radius: 10px; padding: 1rem 1.1rem; background: var(--bg); }
+  ul.plans li.best { border-color: var(--ink); background: var(--surface); }
+  .plan-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.7rem; margin: 0 0 0.2rem; }
+  .plan-name { font-weight: 600; font-size: 1.05rem; }
+  .plan-price { font-weight: 600; font-size: 1.05rem; font-variant-numeric: tabular-nums; margin-left: auto; }
+  .plan-per { color: var(--muted); font-size: 0.9rem; font-weight: 400; }
+  .plan-blurb { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.8rem; }
+  ul.plans button { width: 100%; min-height: 3rem; font-size: 1rem; }
+  .buy .sample-line { text-align: center; margin: 0.9rem 0 0; font-size: 0.95rem; }
+  .buy .checkout-note { margin: 0.9rem 0 0; text-align: center; font-size: 0.95rem; color: var(--muted); }
+  .buy button[disabled] { opacity: 0.6; cursor: default; }
+
+  .waiting { border: 1px solid var(--hair); border-radius: 10px; background: var(--surface); padding: 1.3rem 1.5rem; margin: 1.2rem 0 0; }
+  .waiting-head { font-size: 1.15rem; font-weight: 600; margin: 0 0 0.3rem; letter-spacing: -0.01em; }
+  .waiting-sub { color: var(--muted); font-size: 0.98rem; margin: 0; }
+  .waiting a { color: var(--ink); }
+
+  /* ---------- Keeping a copy ---------- */
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .keep { border-top: 1px solid var(--hair); margin: 2rem 0 0; padding: 1.4rem 0 0; }
+  .keep-title { font-weight: 600; margin: 0 0 0.3rem; font-size: 1.05rem; }
+  .keep-sub { color: var(--muted); font-size: 0.98rem; margin: 0 0 1rem; }
+  .keep-form { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .keep-form input {
+    flex: 1 1 14rem; font: inherit; font-size: 1rem; padding: 0.6rem 0.8rem;
+    border: 1px solid #c9c1b4; border-radius: 8px; background: var(--surface); color: var(--ink); min-height: 2.9rem;
+  }
+  .keep-note { margin: 0.9rem 0 0; font-size: 0.98rem; }
+  .keep-note.ok { color: var(--good); font-weight: 500; }
+
+  /* ---------- Your reports ---------- */
+  .account-sub { color: var(--muted); font-size: 0.98rem; margin: 0 0 1.4rem; }
+  .account-empty { color: var(--muted); }
+
+  #privacy h3 { font-size: 1.05rem; margin: 1.6rem 0 0.3rem; }
+  #privacy p { max-width: 34rem; }
+  .privacy-lead { color: var(--muted); font-size: 1.05rem; margin-bottom: 0.5rem; }
+  .privacy-note { color: var(--muted); font-size: 0.9rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--hair); }
+  ul.report-list { list-style: none; padding: 0; margin: 0 0 1.6rem; }
+  ul.report-list li { border-top: 1px solid var(--hair); }
+  ul.report-list li:last-child { border-bottom: 1px solid var(--hair); }
+  ul.report-list a {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1rem;
+    padding: 0.9rem 0; text-decoration: none;
+  }
+  ul.report-list a:hover .report-when { text-decoration: underline; }
+  .report-when { font-weight: 600; font-size: 1.02rem; }
+  .report-what { color: var(--muted); font-size: 0.95rem; }
+  .report-band { font-size: 0.86rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 6px; color: #fff; background: #8f877a; }
+  .report-band.band-standard { background: var(--good); }
+  .report-band.band-negotiate { background: var(--warn); }
+  .report-band.band-significant { background: var(--bad); }
+  .report-band.band-lawyer { background: var(--severe); }
+
+  /* ---------- A lease with nothing in it ---------- */
+  .clean-block { border: 1px solid var(--hair); border-radius: 10px; background: var(--surface); padding: 1.4rem 1.5rem; margin: 0 0 1.4rem; }
+  .clean-block h3 { margin: 0 0 0.6rem; }
+  .clean-block ul { list-style: none; padding: 0; margin: 0.6rem 0 0; columns: 2; column-gap: 1.6rem; }
+  .clean-block li { padding: 0.3rem 0 0.3rem 1.3rem; position: relative; font-size: 0.95rem; break-inside: avoid; }
+  .clean-block li::before { content: ""; position: absolute; left: 0; top: 0.75rem; width: 0.5rem; height: 0.28rem; border-left: 2px solid var(--good); border-bottom: 2px solid var(--good); transform: rotate(-45deg); }
+
+  /* ---------- The sample ---------- */
+  .sample-bar { background: var(--ink); color: #fff; border-radius: 10px; padding: 1.1rem 1.25rem; margin: 0 0 1.4rem; }
+  .sample-bar strong { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+  .sample-bar p { margin: 0; font-size: 0.95rem; opacity: 0.85; }
+  .sample-bar a { color: #fff; }
+
+  @media print {
+    body { font-size: 12pt; }
+    header.intro, .actions, #upload, #progress, .buy, .sample-bar { display: none !important; }
+    .card { break-inside: avoid; }
+    summary { display: none; }
+    details > * { display: block; }
+    details.disclaimer { border-top: 1px solid #999; }
+  }
+  @media (max-width: 480px) {
+    html { font-size: 17px; }
+    label.drop { padding: 2.2rem 1rem; }
+    .meter { padding: 1.1rem 1.1rem 1rem; }
+    .clean-block ul { columns: 1; }
+  }
+</style>
+</head>
+<body>
+
+<main>
+  <header class="intro">
+    <!-- One link, top right. Signed out it offers a way in; signed in it is
+         the way to the list of past reports. Nothing else lives up here. -->
+    <p class="corner">
+      <a href="#" id="corner-link" hidden>Log in or create an account</a>
+    </p>
+    <h1>Inspect my lease</h1>
+    <p class="lead">Give us your lease. We'll point out anything that could cost you money or put you at risk, in plain English.</p>
+  </header>
+
+  <!-- Opened by the link in the corner. The ordinary sign-in card: email,
+       password, a way in with Google, and a switch between logging in and
+       signing up. Labels sit above the fields rather than inside them,
+       because a placeholder disappears the moment you start typing and
+       this audience needs to still see what a box is for. -->
+  <section class="signin" id="signin" hidden aria-labelledby="signin-title">
+    <h2 class="signin-title" id="signin-title">Sign in</h2>
+    <p class="signin-sub" id="signin-sub">Get back to the leases you've checked.</p>
+
+    <form class="account-form" id="signin-form">
+      <p class="field">
+        <label for="signin-email">Email</label>
+        <input type="email" id="signin-email" name="email" autocomplete="email" inputmode="email" required>
+      </p>
+      <p class="field">
+        <label for="signin-password">Password</label>
+        <span class="with-reveal">
+          <input type="password" id="signin-password" name="password" autocomplete="current-password" required>
+          <button type="button" class="reveal" id="reveal" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </span>
+        <span class="field-hint" id="password-hint" hidden>At least 10 characters. A few ordinary words together works well and is easy to remember.</span>
+      </p>
+      <p class="forgot-row"><button type="button" class="linky" id="forgot">Forgotten your password?</button></p>
+      <p class="form-actions"><button type="submit" id="signin-submit">Log in</button></p>
+    </form>
+
+    <p class="keep-note" id="signin-note" hidden aria-live="polite"></p>
+
+    <!-- Shown when they ask for a link instead. -->
+    <form class="keep-form" id="forgot-form" hidden>
+      <label class="visually-hidden" for="forgot-email">Your email address</label>
+      <input type="email" id="forgot-email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
+      <button type="submit" id="forgot-send">Email me a link instead</button>
+    </form>
+
+    <p class="or-divider"><span>or</span></p>
+
+    <p class="form-actions">
+      <button type="button" class="secondary google" id="google">
+        <svg viewBox="0 0 48 48" aria-hidden="true" width="18" height="18"><path fill="#4285F4" d="M45 24c0-1.6-.1-2.7-.4-4H24v7.5h12c-.2 2-1.5 5-4.4 7l6.7 5.2C42.2 36 45 30.6 45 24z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4C29.7 36.6 27.1 37.5 24 37.5c-5.8 0-10.7-3.9-12.4-9.1l-7.1 5.5C8 40.8 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.4A13.4 13.4 0 0 1 10.9 24c0-1.5.3-3 .7-4.4l-7.1-5.5A22 22 0 0 0 2 24c0 3.5.8 6.9 2.4 9.9l7.2-5.5z"/><path fill="#EA4335" d="M24 10.5c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.3 29.9 2 24 2 15.4 2 8 7.2 4.5 14.1l7.1 5.5C13.3 14.4 18.2 10.5 24 10.5z"/></svg>
+        Continue with Google
+      </button>
+    </p>
+
+    <p class="signin-switch">
+      <span id="switch-text">Don't have an account?</span>
+      <button type="button" class="linky strong" id="signin-toggle">Sign up</button>
+    </p>
+  </section>
+
+  <!-- ===================== Upload ===================== -->
+  <section id="upload" class="panel" aria-labelledby="upload-title">
+    <p class="step-label" id="upload-title">Step 1 of 2 · Your lease</p>
+    <label class="drop" id="drop" for="file" tabindex="0">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6"/><path d="M9.5 14.5 12 12l2.5 2.5"/></svg>
+      <p class="big">Drop your lease here</p>
+      <p class="sub">PDF, Word, or paste the text.</p>
+      <span class="button fake-button">Choose a file from your computer</span>
+    </label>
+    <input type="file" id="file" hidden accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+
+    <!-- Nothing is sent when a file is picked. It waits here until the button
+         below the questions is pressed, so the questions are still worth
+         answering after the file is chosen. -->
+    <p class="chosen" id="chosen" hidden aria-live="polite">
+      <span id="chosen-name"></span>
+      <button type="button" class="linky" id="chosen-clear">Choose a different file</button>
+    </p>
+
+    <p class="or">— or —</p>
+    <p class="center"><button type="button" class="secondary" id="paste-toggle">Paste the text of the lease instead</button></p>
+    <div id="paste" hidden>
+      <label for="paste-text" class="kicker">Paste the whole lease below.</label>
+      <textarea id="paste-text" placeholder="Paste your lease here"></textarea>
+    </div>
+
+    <fieldset class="context">
+      <legend>Two quick questions (optional, but they make the answer better)</legend>
+      <label>Monthly rent, in dollars <input type="text" id="rent" inputmode="numeric" placeholder="for example 1800"></label>
+      <label><input type="checkbox" id="signed"> I have already signed this lease</label>
+      <label><input type="checkbox" id="sublease"> I am renting from another tenant, not the owner (a sublease)</label>
+    </fieldset>
+
+    <!-- The button sits after the questions, so answering them comes before
+         pressing it rather than after. It belongs to the pasted-text path and
+         appears with it. -->
+    <p class="center submit-row" id="submit-row" hidden>
+      <button type="button" id="analyze-text">Check this lease</button>
+    </p>
+
+    <!-- What it costs belongs on the report, once there is something to
+         price. Before anyone has uploaded anything, a number is just an
+         obstacle. -->
+    <p class="price-note">
+      <strong>Checking your lease is free.</strong> If we find nothing serious, the whole report is free too.
+    </p>
+
+    <!-- Says what actually happens, rather than making a promise the
+         product cannot keep. The uploaded file really is discarded after
+         extraction, and the report really does keep the clauses it quotes,
+         because those are the report. -->
+    <p class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span><strong>We don't keep the file you upload.</strong> We read it, then discard it. Your report is saved so you can come back to it, and it quotes the clauses we flagged. <a href="/privacy">What we store</a></span></p>
+  </section>
+
+  <!-- ===================== Progress ===================== -->
+  <section id="progress" class="panel" hidden aria-live="polite" aria-labelledby="progress-title">
+    <p class="step-label" id="progress-title">Step 2 of 2 · Checking your lease</p>
+    <p>This usually takes under a minute.</p>
+    <div class="orb-wrap"><canvas id="orb" width="76" height="76" aria-hidden="true"></canvas></div>
+    <ol class="steps">
+      <li data-step="extracting">Reading the document</li>
+      <li data-step="scanning">Looking for risky clauses</li>
+      <li data-step="classifying">Reading each risky clause closely</li>
+      <li data-step="scoring">Adding it all up</li>
+    </ol>
+  </section>
+
+  <!-- ===================== Your reports ===================== -->
+  <section id="account" hidden aria-labelledby="account-title">
+    <h2 id="account-title">Your reports</h2>
+    <p class="account-sub" id="account-sub"></p>
+    <ul class="report-list" id="report-list"></ul>
+    <p class="account-empty" id="account-empty" hidden>
+      Nothing here yet. Every lease you check from now on will show up on this page.
+      <a href="/">Check a lease</a>
+    </p>
+    <div class="actions">
+      <a class="button" href="/">Check another lease</a>
+      <button type="button" class="secondary" id="signout">Sign out</button>
+    </div>
+  </section>
+
+  <!-- ===================== What we store ===================== -->
+  <!--
+    Written from what the code does, not from a template. Every line here is
+    checkable against the source, and a test keeps the list of headings in
+    step with the routes that do the storing.
+
+    This is not a privacy policy. It is a plain description of what the
+    software keeps. A policy is a legal document and belongs to a lawyer.
+  -->
+  <section id="privacy" hidden aria-labelledby="privacy-title">
+    <h2 id="privacy-title">What we store</h2>
+    <p class="privacy-lead">In plain terms, so you can decide before you upload anything.</p>
+
+    <h3>The file you upload</h3>
+    <p>We don't keep it. It is held in memory while we read the text out of it, then discarded. It is never written to disk and never goes into our database. If you paste the text instead, the same is true of what you pasted.</p>
+
+    <h3>Your report</h3>
+    <p>We keep this, for as long as the service exists, so you can come back to it. It contains the score, the clauses we flagged, and a short quote from your lease for each one, at most 400 characters. Those quotes are the report: without them we would be telling you something is wrong without showing you where. It also contains the two optional answers you gave us, the rent and whether you have signed.</p>
+
+    <h3>Who can read your report</h3>
+    <p>Anyone with its link. There is no password on it, which is what makes it work with no account. We ask search engines not to index those pages, and they are not listed anywhere on this site. Treat the link like the report itself.</p>
+
+    <h3>Your account, if you make one</h3>
+    <p>Your email address, your password stored as a hash we cannot reverse, and the list of which reports are yours. Nothing else. There is no profile, and we never ask for your name, address or phone number.</p>
+
+    <h3>Payments</h3>
+    <p>Stripe handles these. Your card details go to them and never touch our servers. We keep the Stripe reference, the amount and the date, which is what lets us know your report is paid for.</p>
+
+    <h3>Cookies</h3>
+    <p>One, and only once you sign in, so we know it is you. There is no advertising or analytics on this site and nothing follows you to other sites.</p>
+
+    <h3>Getting your data removed</h3>
+    <p>Email us and we will delete your account and your reports. There is no button for this yet, which we would rather tell you than hide.</p>
+
+    <p class="privacy-note">This page describes what the software does. It is not a legal privacy policy, and it is not legal advice.</p>
+
+    <div class="actions"><a class="button" href="/">Check a lease</a></div>
+  </section>
+
+  <!-- ===================== Error ===================== -->
+  <section id="error" hidden aria-live="assertive"></section>
+
+  <!-- ===================== Results ===================== -->
+  <section id="results" hidden aria-labelledby="results-title">
+    <!-- Order matters here. A reader who has not paid should be able to see
+         the score, how many problems there are, and what it costs to read
+         them, without scrolling. Everything that is not that — the full
+         disclaimer, the buttons, the permalink — sits below. -->
+    <!-- One line, opened by whoever wants it. The full text is four lines of
+         small print and it used to push the score itself off the screen. -->
+    <details class="disclaimer" id="disclaimer">
+      <summary>This is information, not legal advice.</summary>
+      <p id="disclaimer-text"></p>
+    </details>
+
+    <div class="notice" id="kind-warning" hidden role="status"></div>
+    <div class="banner" id="banner" hidden role="alert"></div>
+
+    <div class="sample-bar" id="sample-bar" hidden>
+      <strong>This is a sample report.</strong>
+      <p>A real report, produced by this tool from a sample lease and then masked. It is not a picture of one. <a href="/">Check your own lease</a></p>
+    </div>
+
+    <div class="meter" id="meter">
+      <div class="bar" role="img" id="bar"><div class="fill" id="fill"></div></div>
+      <div class="scale" aria-hidden="true"><span>Ordinary</span><span>Push back</span><span>Real risk</span><span>Get advice</span></div>
+      <p class="sentence" id="meter-sentence"></p>
+      <p class="number" id="meter-number"></p>
+    </div>
+
+    <p class="verdict" id="verdict"></p>
+
+    <h2 class="count-line" id="results-title"></h2>
+    <p class="checks-line" id="checks-line" hidden></p>
+
+    <!-- The free view: how many findings, at each severity. No finding. -->
+    <ul class="tally" id="tally" hidden></ul>
+
+    <section class="buy" id="buy" hidden aria-labelledby="buy-title">
+      <h3 id="buy-title">Read the whole thing</h3>
+      <ul id="buy-bullets"></ul>
+
+      <!-- Shown only to someone who has already bought more than one. -->
+      <div class="have" id="have" hidden>
+        <p class="have-line" id="have-line"></p>
+        <button type="button" id="use-credit">Use one on this lease</button>
+      </div>
+
+      <!-- Built from meta.plans, so no price or plan name is written here. -->
+      <ul class="plans" id="plans"></ul>
+
+      <p class="sample-line"><a href="/sample" id="sample-link">Look at a sample report first</a></p>
+      <p class="checkout-note" id="checkout-note" hidden aria-live="polite"></p>
+    </section>
+
+    <!-- After paying. Stripe sends the reader back here, but the redirect
+         grants nothing: the webhook does, and it can land a moment later.
+         This is that moment, said out loud rather than left blank. -->
+    <div class="waiting" id="waiting" hidden aria-live="polite">
+      <p class="waiting-head" id="waiting-head">Thank you. Unlocking your report…</p>
+      <p class="waiting-sub" id="waiting-sub">This usually takes a few seconds. You don't need to do anything.</p>
+    </div>
+
+    <div id="flags"></div>
+
+    <div class="clean-block" id="clean" hidden>
+      <h3>Here is what we looked for</h3>
+      <p>We checked this lease against every one of these, and none of them turned up a problem.</p>
+      <ul id="clean-list"></ul>
+    </div>
+
+    <!-- The only place signing in is offered. One field, one button, no
+         password and no account screen: the list of past reports is the
+         whole of what an account is. -->
+    <section class="keep" id="keep" aria-labelledby="keep-title">
+      <p class="keep-title" id="keep-title">Want to find this again later?</p>
+      <p class="keep-sub" id="keep-sub">Give us an email address and we'll send you a link to your reports. No password to make up, nothing to remember.</p>
+      <form class="account-form" id="keep-form">
+        <p class="field">
+          <label for="keep-email">Email address</label>
+          <input type="email" id="keep-email" name="email" placeholder="you@example.com" autocomplete="email" inputmode="email" required>
+        </p>
+        <p class="field">
+          <label for="keep-password">Choose a password</label>
+          <input type="password" id="keep-password" name="password" autocomplete="new-password" required>
+          <span class="field-hint">At least 10 characters. A few ordinary words together works well and is easy to remember.</span>
+        </p>
+        <p class="form-actions"><button type="submit" id="keep-send">Save it to my account</button></p>
+      </form>
+      <p class="keep-note" id="keep-note" hidden aria-live="polite"></p>
+      <p class="forgot"><button type="button" class="linky" id="keep-have">I already have an account</button></p>
+      <form class="keep-form" id="keep-login" hidden>
+        <label class="visually-hidden" for="keep-login-password">Your password</label>
+        <input type="password" id="keep-login-password" name="password" autocomplete="current-password" placeholder="Your password">
+        <button type="submit" id="keep-login-send">Log in and save it</button>
+      </form>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="print">Print this</button>
+      <a class="button secondary" id="email" href="#">Email this to yourself</a>
+      <button type="button" class="secondary" id="another">Check another lease</button>
+    </div>
+
+    <p class="link-note">You can come back to this page any time at <span id="permalink"></span>.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Plain-language labels. No legal jargon in any label. ----------
+  var CATEGORY_LABEL = {
+    deposit: "Your deposit",
+    termination: "Leaving early, or being made to leave",
+    renewal: "When the lease ends or renews",
+    fees: "Fees and extra charges",
+    rent: "Rent going up",
+    maintenance: "Repairs, and who pays for them",
+    liability: "What you're on the hook for",
+    indemnity: "Who pays if someone sues",
+    dispute: "If there's a disagreement",
+    rights_waiver: "Protections you'd be giving up",
+    entry: "The landlord coming into your home",
+    use: "Guests, pets, and how you use the home",
+    sublease_specific: "Renting from another tenant"
+  };
+  var BAND_SENTENCE = {
+    standard: "This lease is close to normal.",
+    negotiate: "A few things here are worth pushing back on.",
+    significant: "This lease puts real risk on you.",
+    lawyer: "Have this looked at before you go further."
+  };
+  var BAND_SHORT = { standard: "Ordinary", negotiate: "Push back", significant: "Real risk", lawyer: "Get advice" };
+  var STEP_ORDER = ["extracting", "scanning", "classifying", "scoring"];
+
+  // ---------- DOM helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, children) {
+    var e = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") e.className = attrs[k];
+      else if (k === "text") e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function show(id) { $(id).hidden = false; }
+  function hide(id) { $(id).hidden = true; }
+  // Once there is a result on screen, the masthead has done its job. It
+  // shrinks so the score and the counts start near the top of the window
+  // instead of below a page of introduction.
+  function setChrome(id) {
+    document.body.classList.toggle("has-result", id === "results" || id === "account" || id === "privacy");
+  }
+  function showOnly(id) {
+    ["upload", "progress", "error", "results", "account", "privacy"].forEach(function (s) { $(s).hidden = s !== id; });
+    setChrome(id);
+    if (id === "progress") orb.start(); else orb.stop();
+    window.scrollTo({ top: 0 });
+  }
+
+  // ---------- Context from the two optional questions ----------
+  function readContext() {
+    var rentDigits = ($("rent").value || "").replace(/[^0-9]/g, "");
+    return {
+      monthly_rent_cents: rentDigits ? Number(rentDigits) * 100 : null,
+      already_signed: $("signed").checked,
+      lease_type: $("sublease").checked ? "sublease" : "unknown"
+    };
+  }
+
+  // ---------- The orb ----------
+  // A slow sphere of dots, drawn on a canvas. It sits above the named steps
+  // rather than replacing them: the steps say what is happening, the orb
+  // only says that something still is. Motion stays gentle on purpose —
+  // this page is read by people who are worried about a contract.
+  var orb = (function () {
+    var canvas = $("orb");
+    if (!canvas || !canvas.getContext) return { start: function () {}, stop: function () {}, setEnergy: function () {} };
+    var ctx = canvas.getContext("2d");
+    var SIZE = 76;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = SIZE * dpr;
+    canvas.height = SIZE * dpr;
+    ctx.scale(dpr, dpr);
+
+    // Points spread evenly over a sphere (Fibonacci lattice), so the dots
+    // never form the visible rows a naive lat/long grid produces.
+    var COUNT = 58;
+    var points = [];
+    var golden = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < COUNT; i++) {
+      var y = 1 - (i / (COUNT - 1)) * 2;
+      var ring = Math.sqrt(Math.max(0, 1 - y * y));
+      var theta = i * golden;
+      points.push([Math.cos(theta) * ring, y, Math.sin(theta) * ring]);
+    }
+
+    var ink = "26, 24, 21";           // --ink, as rgb parts for alpha
+    var raf = null;
+    var start = 0;
+    var energy = 1;                    // nudged per step, see setEnergy
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function draw(elapsed) {
+      var t = elapsed / 1000;
+      var spin = t * 0.45 * energy;
+      var tilt = 0.42 + Math.sin(t * 0.25) * 0.06;
+      var breathe = 1 + Math.sin(t * 0.9 * energy) * 0.045;
+      var cx = SIZE / 2;
+      var cy = SIZE / 2;
+      var radius = SIZE * 0.33 * breathe;
+
+      ctx.clearRect(0, 0, SIZE, SIZE);
+      var cosS = Math.cos(spin), sinS = Math.sin(spin);
+      var cosT = Math.cos(tilt), sinT = Math.sin(tilt);
+      var projected = [];
+      for (var i = 0; i < points.length; i++) {
+        var p = points[i];
+        // spin about the vertical axis, then tip the whole sphere toward us
+        var x1 = p[0] * cosS + p[2] * sinS;
+        var z1 = p[2] * cosS - p[0] * sinS;
+        var y2 = p[1] * cosT - z1 * sinT;
+        var z2 = z1 * cosT + p[1] * sinT;
+        projected.push([x1, y2, z2]);
+      }
+      projected.sort(function (a, b) { return a[2] - b[2]; });  // far dots first
+      for (var j = 0; j < projected.length; j++) {
+        var q = projected[j];
+        var depth = (q[2] + 1) / 2;                  // 0 at the back, 1 at the front
+        var scale = 0.78 + depth * 0.4;              // a little perspective
+        var dot = (1.05 + depth * 1.25) * breathe;
+        ctx.globalAlpha = 0.09 + depth * 0.76;       // the far side stays quiet
+        ctx.beginPath();
+        ctx.arc(cx + q[0] * radius * scale, cy + q[1] * radius * scale, dot, 0, Math.PI * 2);
+        ctx.fillStyle = "rgb(" + ink + ")";
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function tick(now) {
+      if (!start) start = now;
+      draw(now - start);
+      raf = window.requestAnimationFrame(tick);
+    }
+
+    return {
+      start: function () {
+        if (still) { draw(2600); return; }           // one composed frame, no motion
+        if (raf !== null) return;
+        start = 0;
+        raf = window.requestAnimationFrame(tick);
+      },
+      stop: function () {
+        if (raf !== null) { window.cancelAnimationFrame(raf); raf = null; }
+      },
+      // Each step gets its own pace, so the orb reflects the work without
+      // ever becoming busy: reading is calm, classifying is the liveliest.
+      setEnergy: function (step) {
+        energy = step === "extracting" ? 0.7 : step === "scanning" ? 1 : step === "classifying" ? 1.35 : 0.85;
+      }
+    };
+  })();
+
+  // ---------- Progress ----------
+  function setStep(step) {
+    orb.setEnergy(step);
+    var idx = STEP_ORDER.indexOf(step);
+    document.querySelectorAll("#progress li").forEach(function (li) {
+      var i = STEP_ORDER.indexOf(li.getAttribute("data-step"));
+      li.className = i < idx ? "done" : i === idx ? "active" : "";
+    });
+  }
+  function finishSteps() {
+    document.querySelectorAll("#progress li").forEach(function (li) { li.className = "done"; });
+  }
+
+  // ---------- Errors with a real next step ----------
+  function renderError(err) {
+    var box = el("div", { class: "error-box" });
+    var code = err && err.code;
+    if (code === "scanned_pdf") {
+      box.appendChild(el("h2", { text: "This PDF is a picture of your lease, not text we can read." }));
+      box.appendChild(el("p", { text: "That happens when a lease was scanned or photographed. There are two easy ways forward:" }));
+      var list = el("ol");
+      list.appendChild(el("li", {}, [
+        el("strong", { text: "Ask your landlord to email you the original file." }),
+        " That's the one they typed up, usually a Word document or a PDF made from it. Then come back and drop that file here."
+      ]));
+      list.appendChild(el("li", {}, [
+        el("strong", { text: "Or paste the text instead." }),
+        " If you can select and copy the words in your lease, paste them in and we'll check that."
+      ]));
+      box.appendChild(list);
+      var actions = el("div", { class: "actions" });
+      var pasteBtn = el("button", { type: "button", text: "Paste the text instead" });
+      pasteBtn.addEventListener("click", function () { clearFile(); showOnly("upload"); openPaste(); });
+      var retryBtn = el("button", { type: "button", class: "secondary", text: "Try a different file" });
+      retryBtn.addEventListener("click", function () { clearFile(); showOnly("upload"); $("file").click(); });
+      actions.appendChild(pasteBtn); actions.appendChild(retryBtn);
+      box.appendChild(actions);
+    } else {
+      var message = (err && err.message) || "Something went wrong while checking your lease.";
+      var hint = (err && err.hint) || "Please try again. If it keeps failing, paste the text of the lease instead of uploading the file.";
+      box.appendChild(el("h2", { text: message }));
+      box.appendChild(el("p", { text: hint }));
+      if (err && err.errors && err.errors.length) {
+        var ul = el("ul");
+        err.errors.forEach(function (m) { ul.appendChild(el("li", { text: m })); });
+        box.appendChild(ul);
+      }
+      var back = el("button", { type: "button", text: "Go back and try again" });
+      back.addEventListener("click", function () { clearFile(); showOnly("upload"); });
+      box.appendChild(el("div", { class: "actions" }, [back]));
+    }
+    $("error").innerHTML = "";
+    $("error").appendChild(box);
+    showOnly("error");
+  }
+
+  // ---------- Results ----------
+  // The same four levels the server puts on a gated finding (engine/src/gate.ts,
+  // `flagLevel`). Both sides must agree, or the free preview and the paid
+  // report would label the same clause differently.
+  var LEVEL_LABEL = {
+    "nuclear": "Serious: don't sign without advice",
+    "serious": "Serious",
+    "worth-fixing": "Worth fixing",
+    "minor": "Minor"
+  };
+  function levelOf(flag) {
+    if (flag.nuclear) return { key: "nuclear", label: LEVEL_LABEL["nuclear"] };
+    var b = flag.scoring.band;
+    if (b === "lawyer" || b === "significant") return { key: "serious", label: LEVEL_LABEL["serious"] };
+    if (b === "negotiate") return { key: "worth-fixing", label: LEVEL_LABEL["worth-fixing"] };
+    return { key: "minor", label: LEVEL_LABEL["minor"] };
+  }
+  function sortFlags(flags) {
+    return flags.slice().sort(function (a, b) {
+      if (a.nuclear !== b.nuclear) return a.nuclear ? -1 : 1;
+      return b.scoring.normalized - a.scoring.normalized;
+    });
+  }
+
+  // One card per kind of problem. A lease repeats the same clause across its
+  // addenda — a holdover penalty can appear six times — and showing each
+  // one separately buries everything else. The strongest instance leads;
+  // the rest sit behind "See the exact wording" with their own text. This
+  // matches the score, which already counts each rule once per lease.
+  function groupFlags(flags) {
+    var byRule = {};
+    var order = [];
+    sortFlags(flags).forEach(function (f) {
+      if (byRule[f.rule_id]) byRule[f.rule_id].others.push(f);
+      else { byRule[f.rule_id] = { primary: f, others: [] }; order.push(f.rule_id); }
+    });
+    return order.map(function (id) { return byRule[id]; });
+  }
+
+  function placesLabel(n) {
+    return n === 1 ? "one other place" : n + " other places";
+  }
+
+  function totalPlacesLabel(n) {
+    return n + " places in the lease";
+  }
+  function renderFlag(group) {
+    var flag = group.primary;
+    var others = group.others;
+    var level = levelOf(flag);
+    var card = el("article", { class: "card " + level.key });
+    var chips = [
+      el("span", { class: "chip level-" + level.key, text: level.label }),
+      el("span", { class: "chip", text: CATEGORY_LABEL[flag.category] || "Other" })
+    ];
+    if (others.length) chips.push(el("span", { class: "chip repeat", text: "In " + totalPlacesLabel(others.length + 1) }));
+    card.appendChild(el("div", { class: "chips" }, chips));
+    card.appendChild(el("h3", { text: flag.headline }));
+    card.appendChild(el("p", { text: flag.plain_english }));
+    var details = el("details");
+    details.appendChild(el("summary", { text: others.length ? "See the exact wording (" + (others.length + 1) + " places)" : "See the exact wording" }));
+    details.appendChild(el("blockquote", { text: flag.excerpt }));
+    if (others.length) {
+      details.appendChild(el("p", { class: "kicker", text: "The lease says something similar in " + placesLabel(others.length) }));
+      others.forEach(function (o) { details.appendChild(el("blockquote", { text: o.excerpt })); });
+    }
+    if (flag.deviation && flag.deviation.norm_note) {
+      details.appendChild(el("p", { class: "kicker", text: "How this compares to most leases" }));
+      details.appendChild(el("p", { text: flag.deviation.norm_note }));
+    }
+    var ask = flag.redline && (flag.redline.post_signing_note || flag.redline.ask);
+    if (ask) {
+      details.appendChild(el("p", { class: "kicker", text: flag.redline.post_signing_note ? "What you can do now" : "What you can ask for" }));
+      details.appendChild(el("p", { text: ask }));
+    }
+    card.appendChild(details);
+    return card;
+  }
+  // The price and what it buys, written into the page by the server from
+  // lib/pricing.ts. The page never states a number of its own.
+  var PRICING = (function () {
+    var node = document.getElementById("pricing");
+    if (!node) return null;
+    try { return JSON.parse(node.textContent); } catch (e) { return null; }
+  })();
+
+  function countLine(n) {
+    if (n === 1) return "We found one thing worth your attention.";
+    return "We found " + n + " things worth your attention.";
+  }
+  function checksLine(n) {
+    if (!n) return "";
+    return "We checked this lease against " + n + " kinds of clause that commonly cost renters money.";
+  }
+
+  // The free view of the findings: how many, at each severity, and nothing
+  // else. No headline, no category, no teaser. A reader learns how much is
+  // wrong and how badly, which is what tells them whether to care.
+  var LEVEL_ORDER = ["nuclear", "serious", "worth-fixing", "minor"];
+  var LEVEL_NOUN = {
+    "nuclear": ["dangerous problem", "dangerous problems"],
+    "serious": ["serious problem", "serious problems"],
+    "worth-fixing": ["thing worth pushing back on", "things worth pushing back on"],
+    "minor": ["smaller thing", "smaller things"]
+  };
+  function renderTally(counts) {
+    var box = $("tally");
+    box.innerHTML = "";
+    var any = false;
+    LEVEL_ORDER.forEach(function (level) {
+      var n = (counts && counts[level]) || 0;
+      if (!n) return;
+      any = true;
+      var noun = LEVEL_NOUN[level][n === 1 ? 0 : 1];
+      var li = el("li", { class: level });
+      li.appendChild(el("span", { class: "swatch" }));
+      li.appendChild(el("span", { class: "n", text: String(n) }));
+      li.appendChild(el("span", { class: "what", text: noun }));
+      box.appendChild(li);
+    });
+    box.hidden = !any;
+  }
+
+  function money(cents, currency) {
+    try {
+      return new Intl.NumberFormat(undefined, { style: "currency", currency: (currency || "usd").toUpperCase() }).format(cents / 100);
+    } catch (e) {
+      return "$" + (cents / 100).toFixed(2);
+    }
+  }
+
+  // The three ways to pay, built from what the server sent. Nothing here
+  // knows a price or a plan name of its own, so changing one changes it
+  // everywhere at once.
+  function renderBuy(show, meta) {
+    var buy = $("buy");
+    buy.hidden = !show;
+    if (!show) return;
+
+    var list = $("buy-bullets");
+    if (list.children.length === 0 && PRICING && PRICING.bullets) {
+      PRICING.bullets.forEach(function (b) { list.appendChild(el("li", { text: b })); });
+    }
+
+    // Already bought more than one: spending one beats buying again.
+    var left = (meta && meta.reports_left) || 0;
+    $("have").hidden = left <= 0;
+    if (left > 0) {
+      $("have-line").textContent = left === 1
+        ? "You have one report left."
+        : "You have " + left + " reports left.";
+    }
+
+    var plans = (meta && meta.plans) || [];
+    var box = $("plans");
+    box.innerHTML = "";
+    plans.forEach(function (p, i) {
+      var li = el("li", { class: i === 0 ? "best" : "" });
+      var head = el("div", { class: "plan-head" }, [
+        el("span", { class: "plan-name", text: p.name }),
+        el("span", { class: "plan-price", text: money(p.price_cents, p.currency) })
+      ]);
+      if (p.recurring) head.appendChild(el("span", { class: "plan-per", text: "a month" }));
+      li.appendChild(head);
+      li.appendChild(el("p", { class: "plan-blurb", text: p.blurb }));
+      var button = el("button", { type: "button", class: i === 0 ? "" : "secondary", text: p.recurring ? "Subscribe" : "Choose this" });
+      button.setAttribute("data-plan", p.id);
+      button.addEventListener("click", function () { startCheckout(p.id, button); });
+      li.appendChild(button);
+      box.appendChild(li);
+    });
+  }
+
+  // The list of what we look for, by name. Shown when a lease came back with
+  // nothing in it, because "we found nothing" only means something if the
+  // reader can see what we were looking for.
+  function renderClean(show) {
+    var box = $("clean");
+    box.hidden = !show;
+    if (!show) return;
+    var list = $("clean-list");
+    if (list.children.length) return;
+    Object.keys(CATEGORY_LABEL).forEach(function (k) {
+      list.appendChild(el("li", { text: CATEGORY_LABEL[k] }));
+    });
+  }
+
+  var currentAnalysisId = null;
+
+  function renderResult(analysis, meta, opts) {
+    opts = opts || {};
+    currentAnalysisId = opts.sample ? null : analysis.analysis_id;
+    var gated = analysis.gated === true;
+    var score = analysis.score;
+    $("disclaimer-text").textContent = analysis.disclaimer;
+    var kindWarning = analysis.summary && analysis.summary.lease_kind_warning;
+    $("kind-warning").textContent = kindWarning || "";
+    $("kind-warning").hidden = !kindWarning;
+    $("sample-bar").hidden = !opts.sample;
+
+    // The banner warns that something in this lease is dangerous. On a gated
+    // result it can only say how many, because naming one would be showing a
+    // finding, and no finding is free.
+    var groups = gated ? [] : groupFlags(analysis.flags);
+    var nuclearHeadlines = gated ? [] : groups.filter(function (g) { return g.primary.nuclear; }).map(function (g) { return g.primary.headline; });
+    var nuclearCount = gated ? ((analysis.level_counts && analysis.level_counts.nuclear) || 0) : nuclearHeadlines.length;
+    var banner = $("banner");
+    banner.innerHTML = "";
+    if (nuclearCount) {
+      banner.appendChild(el("strong", { text: nuclearCount === 1
+        ? "One thing in this lease is serious enough that you should not sign without having it looked at."
+        : nuclearCount + " things in this lease are serious enough that you should not sign without having them looked at." }));
+      if (nuclearHeadlines.length) {
+        var ul = el("ul");
+        nuclearHeadlines.forEach(function (h) { ul.appendChild(el("li", { text: h })); });
+        banner.appendChild(ul);
+      }
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+
+    $("meter").className = "meter band-" + score.band;
+    $("fill").style.width = Math.min(100, Math.max(0, score.overall)) + "%";
+    $("bar").setAttribute("aria-label", "Risk " + score.overall + " out of 100");
+    $("meter-sentence").textContent = BAND_SENTENCE[score.band] || "";
+    $("meter-number").textContent = "Risk level " + score.overall + " out of 100, where 0 is an ordinary lease.";
+    $("verdict").textContent = analysis.summary.verdict_line;
+
+    // The count is of problems only. What we checked and found fine is a
+    // separate sentence, so a reassuring number never softens an alarming one.
+    var found = gated ? analysis.finding_count : groups.length;
+    var checks = gated ? analysis.checks_run : (PRICING && PRICING.checks_run);
+    $("results-title").textContent = found === 0 ? "We didn't find anything that stands out." : countLine(found);
+    $("checks-line").textContent = checksLine(checks);
+    $("checks-line").hidden = !checks;
+
+    var flags = $("flags");
+    flags.innerHTML = "";
+    $("waiting").hidden = true;
+    $("use-credit").disabled = false;
+    $("checkout-note").hidden = true;
+    renderKeep(gated, meta, opts);
+    if (gated) {
+      renderTally(analysis.level_counts);
+      renderClean(false);
+      renderBuy(true, meta);
+    } else {
+      $("tally").hidden = true;
+      groups.forEach(function (g) { flags.appendChild(renderFlag(g)); });
+      // Only a lease with nothing at all in it gets the reassuring screen.
+      // A lease with a few small findings gets its findings, not a speech
+      // about what we did not find.
+      renderClean(groups.length === 0);
+      if (groups.length === 0) {
+        flags.appendChild(el("p", { text: "It's still worth reading the whole lease once, slowly, before you sign it." }));
+      }
+      renderBuy(false, meta);
+    }
+
+    // The absolute link comes from the server (lib/origin), so the page
+    // never derives a host of its own.
+    var link = (meta && meta.share_url) || "";
+    $("permalink").textContent = link;
+    $("permalink").parentElement.hidden = link === "" || opts.sample;
+    if (!opts.sample && location.pathname !== "/r/" + analysis.analysis_id) history.replaceState(null, "", "/r/" + analysis.analysis_id);
+
+    // The emailed summary names findings only when the reader has them.
+    var headlines = gated ? [] : groups.map(function (g) { return g.primary.headline; });
+    var top = headlines.slice(0, 3).map(function (h, i) { return (i + 1) + ". " + h; }).join("\n");
+    var body = "I checked my lease at " + link + "\n\n" + analysis.summary.verdict_line + "\n\n" + (top ? "The biggest things it found:\n" + top + "\n\n" : "") + "Full details are at the link above.";
+    $("email").href = "mailto:?subject=" + encodeURIComponent("My lease inspection") + "&body=" + encodeURIComponent(body);
+
+    showOnly("results");
+  }
+
+  // ---------- Talking to the server ----------
+  function parseSseChunk(chunk) {
+    var ev = /^event: (.+)$/m.exec(chunk);
+    var data = /^data: (.+)$/m.exec(chunk);
+    if (!ev || !data) return null;
+    try { return { event: ev[1], data: JSON.parse(data[1]) }; } catch (e) { return null; }
+  }
+  function analyze(formData) {
+    showOnly("progress");
+    setStep("extracting");
+    fetch("/api/analyze?stream=1", { method: "POST", body: formData, headers: { accept: "text/event-stream" } })
+      .then(function (res) {
+        if (!res.ok || !res.body) {
+          return res.json().then(function (j) { renderError(j && j.error); }, function () { renderError(null); });
+        }
+        var reader = res.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = "";
+        var finished = false;
+        function handle(chunk) {
+          var msg = parseSseChunk(chunk);
+          if (!msg) return;
+          if (msg.event === "progress") setStep(msg.data.step);
+          else if (msg.event === "result") { finished = true; finishSteps(); renderResult(msg.data.analysis, msg.data.meta); }
+          else if (msg.event === "error") { finished = true; renderError(msg.data); }
+        }
+        function pump() {
+          return reader.read().then(function (r) {
+            if (r.done) {
+              if (buffer.trim()) handle(buffer);
+              if (!finished) renderError(null);
+              return;
+            }
+            buffer += decoder.decode(r.value, { stream: true });
+            var parts = buffer.split("\n\n");
+            buffer = parts.pop();
+            parts.forEach(handle);
+            return pump();
+          });
+        }
+        return pump();
+      })
+      .catch(function () { renderError({ message: "We couldn't reach the server.", hint: "Check your internet connection and try again." }); });
+  }
+  // The chosen file waits here. Nothing is sent until the button under the
+  // questions is pressed, so choosing a file does not skip them.
+  var pendingFile = null;
+
+  function stageFile(file) {
+    if (!file) return;
+    pendingFile = file;
+    $("chosen-name").textContent = "Ready to check: " + file.name;
+    show("chosen");
+    show("submit-row");
+    $("analyze-text").focus();
+  }
+  function clearFile() {
+    pendingFile = null;
+    $("chosen-name").textContent = "";
+    hide("chosen");
+    if ($("paste").hidden) hide("submit-row");
+  }
+  function submitFile(file) {
+    if (!file) return;
+    var fd = new FormData();
+    fd.append("file", file, file.name);
+    fd.append("context", JSON.stringify(readContext()));
+    fd.append("master_lease_attached", "false");
+    analyze(fd);
+  }
+
+  // One button for both paths. A chosen file wins over a half-typed paste,
+  // because choosing a file is the more deliberate act.
+  function submitPending() {
+    if (pendingFile) { submitFile(pendingFile); return; }
+    var text = $("paste-text").value;
+    if (text && text.trim()) { submitText(text); return; }
+    if ($("paste").hidden) $("file").click();
+    else $("paste-text").focus();
+  }
+  function submitText(text) {
+    if (!text || !text.trim()) { $("paste-text").focus(); return; }
+    var fd = new FormData();
+    fd.append("text", text);
+    fd.append("context", JSON.stringify(readContext()));
+    fd.append("master_lease_attached", "false");
+    analyze(fd);
+  }
+  function loadSaved(id, opts) {
+    opts = opts || {};
+    showOnly("progress");
+    finishSteps();
+    fetch("/api/analyze/" + encodeURIComponent(id), { headers: { accept: "application/json" } })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        if (!r.ok) return renderError({ message: "We couldn't find that lease check.", hint: "The link may be incomplete. You can check the lease again from the start." });
+        renderResult(r.j.analysis, r.j.meta);
+        // Back from Stripe but still locked: the webhook has not landed yet.
+        if (opts.afterPayment && r.j.analysis.gated === true) waitForPayment(id);
+      })
+      .catch(function () { renderError({ message: "We couldn't reach the server.", hint: "Check your internet connection and try again." }); });
+  }
+
+  // ---------- Wiring ----------
+  function openPaste() { show("paste"); show("submit-row"); $("paste-text").focus(); }
+  $("paste-toggle").addEventListener("click", openPaste);
+  $("analyze-text").addEventListener("click", submitPending);
+  $("file").addEventListener("change", function () { stageFile(this.files && this.files[0]); this.value = ""; });
+  $("chosen-clear").addEventListener("click", function () { clearFile(); $("file").click(); });
+  var drop = $("drop");
+  drop.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
+  ["dragenter", "dragover"].forEach(function (evt) { drop.addEventListener(evt, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (evt) { drop.addEventListener(evt, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (e) {
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) stageFile(f);
+    else if (e.dataTransfer) { var t = e.dataTransfer.getData("text/plain"); if (t) { openPaste(); $("paste-text").value = t; show("submit-row"); } }
+  });
+  document.addEventListener("dragover", function (e) { e.preventDefault(); });
+  document.addEventListener("drop", function (e) { e.preventDefault(); });
+
+  $("print").addEventListener("click", function () { window.print(); });
+  window.addEventListener("beforeprint", function () { document.querySelectorAll("details").forEach(function (d) { d.open = true; }); });
+  $("another").addEventListener("click", function () { history.replaceState(null, "", "/"); clearFile(); showOnly("upload"); });
+
+  // ---------- Paying ----------
+
+  // Pressing unlock asks the server for a hosted Stripe page and goes there.
+  // Nothing about the payment happens in this page: no card fields, no
+  // amounts it could get wrong, nothing to leak.
+  function checkoutNote(text) {
+    var note = $("checkout-note");
+    note.textContent = text;
+    note.hidden = false;
+  }
+
+  // Pressing a plan asks the server for a hosted Stripe page and goes there.
+  // Nothing about the payment happens in this page: no card fields, no
+  // amounts it could get wrong, nothing to leak.
+  function startCheckout(plan, button) {
+    var id = currentAnalysisId;
+    if (!id) return;
+    button.disabled = true;
+    $("checkout-note").hidden = true;
+    fetch("/api/checkout", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ analysis_id: id, plan: plan })
+    })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        if (r.ok && r.j.url) { location.href = r.j.url; return; }
+        // Already paid for, from another tab or another device.
+        if (r.ok && r.j.already_paid) { location.reload(); return; }
+        button.disabled = false;
+        checkoutNote((r.j && r.j.error && (r.j.error.hint || r.j.error.message)) || "We couldn't start the payment. Nothing was charged.");
+      })
+      .catch(function () {
+        button.disabled = false;
+        checkoutNote("We couldn't reach the payment page. Nothing was charged. Check your internet connection and try again.");
+      });
+  }
+
+  // Spending one of the reports already bought. Deliberate, because it uses
+  // something up. A subscriber never sees this: opening a report is enough.
+  $("use-credit").addEventListener("click", function () {
+    var button = $("use-credit");
+    var id = currentAnalysisId;
+    if (!id) return;
+    button.disabled = true;
+    $("checkout-note").hidden = true;
+    fetch("/api/unlock", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ analysis_id: id }) })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        if (r.ok && r.j.unlocked) { loadSaved(id); return; }
+        button.disabled = false;
+        checkoutNote((r.j && r.j.error && (r.j.error.hint || r.j.error.message)) || "We couldn't unlock that. Nothing was used up.");
+      })
+      .catch(function () {
+        button.disabled = false;
+        checkoutNote("We couldn't reach the server. Nothing was used up.");
+      });
+  });
+
+  // Coming back from Stripe.
+  //
+  // The redirect proves nothing — it is a URL anyone can type — so the page
+  // waits for the webhook to land and asks the server whether this report is
+  // actually unlocked. Reloading the report is what shows it.
+  var POLL_MS = 1500;
+  var POLL_GIVE_UP_MS = 90000;
+  function waitForPayment(id) {
+    var started = Date.now();
+    $("buy").hidden = true;
+    $("waiting").hidden = false;
+    (function poll() {
+      fetch("/api/entitlement/" + encodeURIComponent(id), { headers: { accept: "application/json" }, cache: "no-store" })
+        .then(function (res) { return res.json(); })
+        .then(function (j) {
+          if (j && j.paid) { $("waiting").hidden = true; loadSaved(id); return; }
+          if (Date.now() - started > POLL_GIVE_UP_MS) {
+            // Still not through. Never claim it failed: the money may well
+            // have been taken, and the report unlocks at this same link
+            // whenever the confirmation arrives.
+            $("waiting-head").textContent = "This is taking longer than usual.";
+            $("waiting-sub").textContent = "Your payment is safe. This page unlocks at this same link as soon as the confirmation reaches us, so you can leave it open or come back to it later.";
+            return;
+          }
+          setTimeout(poll, POLL_MS);
+        })
+        .catch(function () { setTimeout(poll, POLL_MS); });
+    })();
+  }
+
+  // ---------- Signing in ----------
+  //
+  // One field. An address goes in, a link comes out, clicking it signs you
+  // in. There is no password to choose, no account screen to fill in, and
+  // nothing here is needed to read a report: the report's own link works
+  // forever either way.
+
+  // One request behind both forms: the one in the corner, and the one at
+  // the bottom of a report that also brings the report with it.
+  function requestLink(email, claimId, note, button, okText) {
+    button.disabled = true;
+    note.hidden = true;
+    note.className = "keep-note";
+    var body = { email: email };
+    if (claimId) body.claim_analysis_id = claimId;
+    fetch("/api/auth/request", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        button.disabled = false;
+        if (r.ok) {
+          note.className = "keep-note ok";
+          note.textContent = okText(email);
+          button.form.hidden = true;
+        } else {
+          note.textContent = (r.j && r.j.error && (r.j.error.hint || r.j.error.message)) || "We couldn't send that. Please try again.";
+        }
+        note.hidden = false;
+      })
+      .catch(function () {
+        button.disabled = false;
+        note.textContent = "We couldn't reach the server. Your report is still at the link on this page.";
+        note.hidden = false;
+      });
+  }
+
+  // Making an account from the bottom of a report, bringing the report with
+  // it. Same two fields as the panel at the top, because it is the same act.
+  function submitAccount(url, email, password, note, button, onDone) {
+    button.disabled = true;
+    note.hidden = true;
+    note.className = "keep-note";
+    var body = { email: email, password: password };
+    if (currentAnalysisId) body.claim_analysis_id = currentAnalysisId;
+    fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        button.disabled = false;
+        if (r.ok && r.j.signed_in) { onDone(); return; }
+        note.textContent = (r.j && r.j.error && (r.j.error.hint ? r.j.error.message + " " + r.j.error.hint : r.j.error.message)) || "That didn't work. Please try again.";
+        note.hidden = false;
+      })
+      .catch(function () {
+        button.disabled = false;
+        note.textContent = "We couldn't reach the server. Your report is still at the link on this page.";
+        note.hidden = false;
+      });
+  }
+
+  function savedToAccount() {
+    var note = $("keep-note");
+    note.className = "keep-note ok";
+    note.textContent = "Saved. This report is on your list, and you can get to it from any device.";
+    note.hidden = false;
+    $("keep-form").hidden = true;
+    $("keep-login").hidden = true;
+    $("keep-have").hidden = true;
+    setCorner(true);
+  }
+
+  $("keep-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("keep-email").value.trim();
+    var password = $("keep-password").value;
+    if (!email) { $("keep-email").focus(); return; }
+    if (!password) { $("keep-password").focus(); return; }
+    submitAccount("/api/auth/signup", email, password, $("keep-note"), $("keep-send"), savedToAccount);
+  });
+
+  $("keep-have").addEventListener("click", function () {
+    var form = $("keep-login");
+    form.hidden = !form.hidden;
+    if (!form.hidden) $("keep-login-password").focus();
+  });
+  $("keep-login").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("keep-email").value.trim();
+    var password = $("keep-login-password").value;
+    if (!email) { $("keep-email").focus(); return; }
+    if (!password) { $("keep-login-password").focus(); return; }
+    submitAccount("/api/auth/login", email, password, $("keep-note"), $("keep-login-send"), savedToAccount);
+  });
+
+  // Log in, or create an account. One form, two modes, because for a
+  // reader they are the same act: prove who you are and get to your list.
+  var creating = false;
+  function setSigninMode(makeAccount) {
+    creating = makeAccount;
+    $("signin-title").textContent = makeAccount ? "Create an account" : "Sign in";
+    $("signin-sub").textContent = makeAccount
+      ? "Your reports go on a list you can come back to, from any device."
+      : "Get back to the leases you've checked.";
+    $("signin-submit").textContent = makeAccount ? "Create my account" : "Log in";
+    $("switch-text").textContent = makeAccount ? "Already have an account?" : "Don't have an account?";
+    $("signin-toggle").textContent = makeAccount ? "Log in" : "Sign up";
+    $("signin-password").setAttribute("autocomplete", makeAccount ? "new-password" : "current-password");
+    $("password-hint").hidden = !makeAccount;
+    // Nothing to recover on an account that does not exist yet.
+    $("forgot").parentElement.hidden = makeAccount;
+    $("forgot-form").hidden = true;
+    $("signin-note").hidden = true;
+  }
+  $("signin-toggle").addEventListener("click", function () { setSigninMode(!creating); $("signin-email").focus(); });
+
+  // Showing the password. People mistype on phones, and hiding it by
+  // default while letting them check is the arrangement that works.
+  $("reveal").addEventListener("click", function () {
+    var input = $("signin-password");
+    var showing = input.getAttribute("type") === "text";
+    input.setAttribute("type", showing ? "password" : "text");
+    this.setAttribute("aria-pressed", showing ? "false" : "true");
+    this.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+    input.focus();
+  });
+
+  // Signing in with Google. The button is here because it is what people
+  // look for; it says plainly that it is not connected rather than failing
+  // silently when pressed.
+  $("google").addEventListener("click", function () {
+    var note = $("signin-note");
+    note.className = "keep-note";
+    note.textContent = "Signing in with Google isn't switched on yet. Use your email and password for now, or have us email you a link.";
+    note.hidden = false;
+  });
+
+  $("signin-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("signin-email").value.trim();
+    var password = $("signin-password").value;
+    var note = $("signin-note");
+    var button = $("signin-submit");
+    if (!email) { $("signin-email").focus(); return; }
+    if (!password) { $("signin-password").focus(); return; }
+    button.disabled = true;
+    note.hidden = true;
+    note.className = "keep-note";
+    var body = { email: email, password: password };
+    // The report they were reading comes with them into the new account.
+    if (currentAnalysisId) body.claim_analysis_id = currentAnalysisId;
+    fetch(creating ? "/api/auth/signup" : "/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body)
+    })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        button.disabled = false;
+        if (r.ok && r.j.signed_in) {
+          $("signin-password").value = "";
+          // Straight to the list, which is the whole reason to have an account.
+          location.href = "/account";
+          return;
+        }
+        note.textContent = (r.j && r.j.error && (r.j.error.hint ? r.j.error.message + " " + r.j.error.hint : r.j.error.message)) || "That didn't work. Please try again.";
+        note.hidden = false;
+      })
+      .catch(function () {
+        button.disabled = false;
+        note.textContent = "We couldn't reach the server. Please try again in a moment.";
+        note.hidden = false;
+      });
+  });
+
+  // Forgotten passwords go through email, which is also how an account made
+  // by a purchase gets in for the first time.
+  $("forgot").addEventListener("click", function () {
+    var form = $("forgot-form");
+    form.hidden = !form.hidden;
+    if (!form.hidden) {
+      $("forgot-email").value = $("signin-email").value;
+      $("forgot-email").focus();
+    }
+  });
+  $("forgot-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("forgot-email").value.trim();
+    if (!email) { $("forgot-email").focus(); return; }
+    requestLink(email, currentAnalysisId, $("signin-note"), $("forgot-send"), function (to) {
+      return "Check your email. We sent a link to " + to + ". Open it to get in, and you can set a new password afterwards.";
+    });
+  });
+
+  // The corner. Signed out it opens the one field; signed in it is the way
+  // to the list. It is the only thing up there, and there is no nav bar.
+  var signedIn = false;
+  function setCorner(isSignedIn) {
+    signedIn = isSignedIn;
+    var link = $("corner-link");
+    link.textContent = isSignedIn ? "Your reports" : "Log in or create an account";
+    link.setAttribute("href", isSignedIn ? "/account" : "#");
+    link.hidden = false;
+  }
+  $("corner-link").addEventListener("click", function (e) {
+    if (signedIn) return; // a real link to the list
+    e.preventDefault();
+    var panel = $("signin");
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) $("signin-email").focus();
+  });
+
+  // Asked once on load, so the corner says the right thing.
+  function checkSignedIn() {
+    fetch("/api/account", { headers: { accept: "application/json" }, cache: "no-store" })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) { setCorner(Boolean(r.ok && r.j.signed_in)); })
+      .catch(function () { setCorner(false); });
+  }
+
+  // Where the offer to make an account lives.
+  //
+  // Somebody who has just paid for one report has something worth keeping
+  // and nowhere to keep it, so the offer changes from "find this again" to
+  // "save what you bought". Already signed in, there is nothing to offer.
+  function renderKeep(gated, meta, opts) {
+    var keep = $("keep");
+    if (opts.sample || (meta && meta.signed_in)) { keep.hidden = true; return; }
+    keep.hidden = false;
+    var bought = !gated && meta && meta.purchasable === false && meta.plans;
+    if (bought) {
+      $("keep-title").textContent = "Save this report to your account";
+      $("keep-sub").textContent = "You've paid for this one. Make an account and we'll keep it on a list you can come back to, from any device.";
+      $("keep-send").textContent = "Save it to my account";
+    } else {
+      $("keep-title").textContent = "Want to find this again later?";
+      $("keep-sub").textContent = "Make an account and this report goes on a list you can come back to, from any device.";
+      $("keep-send").textContent = "Create my account";
+    }
+  }
+
+  function whenLabel(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "A lease you checked";
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+  }
+
+  // The only signed-in surface: a list of past reports. Each row is a date,
+  // how it scored, and a link to the report, which is gated for its owner
+  // exactly as it is for anyone else.
+  function loadAccount() {
+    showOnly("progress");
+    finishSteps();
+    fetch("/api/account", { headers: { accept: "application/json" }, cache: "no-store" })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (r) {
+        if (!r.ok || !r.j.signed_in) {
+          renderError({
+            message: "You're not signed in.",
+            hint: "Check a lease, and at the bottom of the report you can ask us to email you a link to your reports."
+          });
+          return;
+        }
+        var list = $("report-list");
+        list.innerHTML = "";
+        var analyses = r.j.analyses || [];
+        var counted = analyses.length === 0 ? "" : analyses.length === 1 ? "One lease, checked." : analyses.length + " leases, checked.";
+        var standing;
+        if (r.j.subscribed) standing = "Every lease you check is included this month.";
+        else if (r.j.reports_left === 1) standing = "You have one report left to use.";
+        else if (r.j.reports_left > 1) standing = "You have " + r.j.reports_left + " reports left to use.";
+        else standing = "";
+        $("account-sub").textContent = [counted, standing, "Signed in as " + r.j.email + "."].filter(Boolean).join(" ");
+        $("account-empty").hidden = analyses.length > 0;
+        analyses.forEach(function (a) {
+          var link = el("a", { href: "/r/" + a.analysis_id });
+          link.appendChild(el("span", { class: "report-when", text: whenLabel(a.created_at) }));
+          link.appendChild(el("span", { class: "report-band band-" + a.band, text: BAND_SHORT[a.band] || "Checked" }));
+          link.appendChild(el("span", { class: "report-what", text: a.finding_count === 1 ? "1 thing worth your attention" : a.finding_count + " things worth your attention" }));
+          list.appendChild(el("li", {}, [link]));
+        });
+        showOnly("account");
+      })
+      .catch(function () { renderError({ message: "We couldn't reach the server.", hint: "Please try again in a moment." }); });
+  }
+
+  $("signout").addEventListener("click", function () {
+    fetch("/api/auth/signout", { method: "POST" }).then(function () { location.href = "/"; }, function () { location.href = "/"; });
+  });
+
+  // The sample: a real report the server generated and masked, rendered by
+  // the same code that renders a real one.
+  function loadSample() {
+    showOnly("progress");
+    finishSteps();
+    fetch("/sample-report.json", { headers: { accept: "application/json" } })
+      .then(function (res) { return res.json(); })
+      .then(function (j) { renderResult(j, null, { sample: true }); })
+      .catch(function () { renderError({ message: "We couldn't load the sample report.", hint: "You can still check your own lease from the start." }); });
+  }
+
+  // A sign-in link that has already been used, or expired, comes back here.
+  var signin = /[?&]signin=(expired|invalid)(&|$)/.exec(location.search);
+  var saved = /^\/r\/([0-9a-f-]{36})$/.exec(location.pathname);
+  var returningFromStripe = /[?&]paid=1(&|$)/.test(location.search);
+  checkSignedIn();
+  if (location.pathname === "/privacy") showOnly("privacy");
+  else if (location.pathname === "/account") loadAccount();
+  else if (signin) {
+    history.replaceState(null, "", "/");
+    renderError({
+      message: "That sign-in link has already been used, or it expired.",
+      hint: "Links work once and last 15 minutes. Check a lease and ask for a new one at the bottom of the report."
+    });
+  } else if (saved && returningFromStripe) {
+    // Drop the marker so a reload is an ordinary visit to the report.
+    history.replaceState(null, "", "/r/" + saved[1]);
+    loadSaved(saved[1], { afterPayment: true });
+  } else if (saved) loadSaved(saved[1]);
+  else if (location.pathname === "/sample") loadSample();
+  else showOnly("upload");
+})();
+</script>
+</body>
+</html>
