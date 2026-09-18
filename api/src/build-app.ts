@@ -56,6 +56,19 @@ async function chooseStore(): Promise<{ store: Store; mode: string; close: () =>
     const exec = fromPostgresJs(sql);
     return { store: new PostgresStore(exec), mode: pooled ? "postgres (pooled)" : "postgres", close: () => void sql.end(), sql: exec };
   }
+  // SQLite is a file on a writable disk that stays put between requests.
+  // A serverless platform has neither, so falling back to it there produces
+  // a read-only-filesystem error from deep inside a route handler — a 500 on
+  // every API route while the pages still render, which reads like anything
+  // but "the database is not configured".
+  if (process.env["VERCEL"] !== undefined || process.env["AWS_LAMBDA_FUNCTION_NAME"] !== undefined) {
+    throw new Error(
+      "DATABASE_URL is not set. This is a serverless deployment, where the SQLite fallback cannot work: " +
+        "there is no writable disk and nothing persists between requests. Set DATABASE_URL to a Postgres " +
+        "connection string (Supabase's POOLED one) and redeploy.",
+    );
+  }
+
   const [{ SqliteStore }, { mkdirSync }, { dirname }] = await Promise.all([import("./sqlite-store"), import("node:fs"), import("node:path")]);
   const dbPath = process.env["DATABASE_PATH"] ?? "./data/analyses.sqlite";
   mkdirSync(dirname(dbPath), { recursive: true });
