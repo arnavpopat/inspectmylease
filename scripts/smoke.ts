@@ -116,8 +116,10 @@ async function main(): Promise<void> {
     form.set("file", new File([pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer], "lease.pdf", { type: "application/pdf" }));
     form.set("context", JSON.stringify({ lease_type: "unknown", already_signed: false }));
     const r = await fetch(`${base}/api/analyze`, { method: "POST", body: form });
-    const body = (await r.json()) as { analysis?: { document: { page_count: number; extraction_method: string } }; error?: { code: string } };
-    if (body.error) throw new Error(`${body.error.code} — the PDF reader is broken in this build`);
+    const body = (await r.json()) as { analysis?: { document: { page_count: number; extraction_method: string } }; error?: { code: string; detail?: string } };
+    // The detail only comes back when DEBUG_EXTRACTION=1 is set on the
+    // server; without it, all a hosted failure tells you is "broken".
+    if (body.error) throw new Error(`${body.error.code} — the PDF reader is broken in this build${body.error.detail ? `: ${body.error.detail}` : ""}`);
     if (body.analysis?.document.extraction_method !== "native_pdf") throw new Error(`extracted as ${body.analysis?.document.extraction_method}`);
     return `${body.analysis.document.page_count} pages`;
   });

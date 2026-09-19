@@ -227,7 +227,7 @@ export interface AnalyzeEnvelope {
 }
 
 export interface ApiError {
-  error: { code: string; message: string; hint?: string; errors?: string[] };
+  error: { code: string; message: string; hint?: string; errors?: string[]; detail?: string };
 }
 
 export const DEFAULT_RATE_LIMIT: RateLimitConfig = { max: 10, windowMs: 10 * 60_000 };
@@ -255,7 +255,7 @@ function redirect(path: string, headers: Record<string, string>): Response {
 }
 
 
-function fail(status: number, code: string, message: string, extra: { hint?: string; errors?: string[] } = {}, headers: Record<string, string> = {}): Response {
+function fail(status: number, code: string, message: string, extra: { hint?: string; errors?: string[]; detail?: string } = {}, headers: Record<string, string> = {}): Response {
   const error: ApiError["error"] = { code, message };
   if (extra.hint !== undefined) error.hint = extra.hint;
   if (extra.errors !== undefined) error.errors = extra.errors;
@@ -593,7 +593,12 @@ export function createApp(deps: AppDeps): { fetch(request: Request, info?: Reque
       // The reader gets the plain message; the log gets why. A parse failure
       // with no detail is undebuggable once it is happening to someone else.
       log("extraction.failed", { code: e.code, detail: e.detail });
-      return fail(422, e.code, e.message, { hint: e.hint });
+      // `DEBUG_EXTRACTION=1` also returns the detail to the caller. Off by
+      // default because the detail can carry server paths, but on a hosted
+      // platform whose logs you cannot reach, the alternative is guessing —
+      // which is how an afternoon disappears.
+      const debug = process.env["DEBUG_EXTRACTION"] === "1" && e.detail !== null ? { detail: e.detail } : {};
+      return fail(422, e.code, e.message, { hint: e.hint, ...debug });
     }
     log("internal error", { error: e instanceof Error ? e.stack ?? e.message : String(e) });
     return fail(500, "internal_error", "Something went wrong while analyzing this lease.", { hint: "Please try again. If it keeps failing, paste the lease text instead of uploading the file." });
