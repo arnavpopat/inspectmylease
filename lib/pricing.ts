@@ -5,7 +5,7 @@
  *
  *   single     one report, one payment. No account needed: the report's own
  *              link is the receipt, and it works forever.
- *   trio       three reports. The other two have to live somewhere, and the
+ *   pack       five reports. The other four have to live somewhere, and the
  *              only somewhere we have is an account.
  *   unlimited  a month of them. A subscription is a relationship, so it
  *              needs an account too.
@@ -20,7 +20,13 @@
 
 export const REPORT_CURRENCY = "usd";
 
-export type PlanId = "single" | "trio" | "unlimited";
+/**
+ * `pack` rather than a name with the count in it: the count has already
+ * changed once, and a plan id outlives its price list — it ends up in Stripe
+ * metadata and in stored entitlements, where renaming it later is a
+ * migration rather than an edit.
+ */
+export type PlanId = "single" | "pack" | "unlimited";
 
 export interface Plan {
   id: PlanId;
@@ -45,22 +51,22 @@ export const PLANS: Record<PlanId, Plan> = {
   single: {
     id: "single",
     name: "This report",
-    price_cents: 499,
+    price_cents: 699,
     currency: REPORT_CURRENCY,
     kind: "payment",
     reports: 1,
     needs_account: true,
     blurb: "One lease, read in full.",
   },
-  trio: {
-    id: "trio",
-    name: "Three reports",
+  pack: {
+    id: "pack",
+    name: "Five reports",
     price_cents: 999,
     currency: REPORT_CURRENCY,
     kind: "payment",
-    reports: 3,
+    reports: 5,
     needs_account: true,
-    blurb: "This one and two more, whenever you need them. They don't expire.",
+    blurb: "This one and four more, whenever you need them. They don't expire.",
   },
   unlimited: {
     id: "unlimited",
@@ -74,7 +80,7 @@ export const PLANS: Record<PlanId, Plan> = {
   },
 };
 
-export const PLAN_ORDER: readonly PlanId[] = ["single", "trio", "unlimited"];
+export const PLAN_ORDER: readonly PlanId[] = ["single", "pack", "unlimited"];
 
 export const isPlanId = (v: unknown): v is PlanId => typeof v === "string" && v in PLANS;
 

@@ -2,7 +2,7 @@
  * The three ways to pay.
  *
  *   single     one report, no account. Nothing about the product changes.
- *   trio       three reports. The other two need somewhere to live, so
+ *   pack       five reports. The other four need somewhere to live, so
  *              buying one creates an account.
  *   unlimited  a month. Also an account, for the same reason.
  *
@@ -97,20 +97,20 @@ async function signIn(h: ReturnType<typeof harness>, email: string): Promise<str
 
 describe("the prices", () => {
   it("are the three the product sells, and nothing writes them down twice", async () => {
-    expect(PLANS.single.price_cents).toBe(499);
-    expect(PLANS.trio.price_cents).toBe(999);
+    expect(PLANS.single.price_cents).toBe(699);
+    expect(PLANS.pack.price_cents).toBe(999);
     expect(PLANS.unlimited.price_cents).toBe(1499);
     expect(PLANS.unlimited.kind).toBe("subscription");
     expect(PLANS.single.kind).toBe("payment");
-    expect(PLANS.trio.kind).toBe("payment");
+    expect(PLANS.pack.kind).toBe("payment");
 
     // The envelope carries them, so no page has its own copy.
     const h = harness();
     const id = await analyzed(h.app);
     const body = (await (await report(h.app, id)).json()) as AnalyzeEnvelope;
-    expect(body.meta.plans.map((p) => p.price_cents)).toEqual([499, 999, 1499]);
+    expect(body.meta.plans.map((p) => p.price_cents)).toEqual([699, 999, 1499]);
     expect(body.meta.plans.map((p) => p.recurring)).toEqual([false, false, true]);
-    expect(body.meta.price_cents).toBe(499);
+    expect(body.meta.price_cents).toBe(699);
   });
 
   it("every plan needs an account, because the flow asks for one first", () => {
@@ -139,21 +139,21 @@ describe("one report", () => {
   });
 });
 
-describe("three reports", () => {
-  it("unlocks the one being read, banks the other two, and makes an account for them", async () => {
+describe("five reports", () => {
+  it("unlocks the one being read, banks the other four, and makes an account for them", async () => {
     const h = harness();
     const id = await analyzed(h.app);
-    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "trio", email: "Buyer@Example.com", amount_total: PLANS.trio.price_cents }));
+    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "pack", email: "Buyer@Example.com", amount_total: PLANS.pack.price_cents }));
     const hook = await post(h.app, "/api/stripe/webhook", payload, { "stripe-signature": signature });
     expect(hook.status).toBe(200);
 
     // The report they were reading is open.
     expect(isGated(((await (await report(h.app, id)).json()) as AnalyzeEnvelope).analysis)).toBe(false);
-    // An account exists, holding the other two.
+    // An account exists, holding the other four.
     expect(h.auth.users.size).toBe(1);
     const user = [...h.auth.users.values()][0]!;
     expect(user.email).toBe("buyer@example.com");
-    expect(await h.entitlements.credits(user.user_id)).toBe(2);
+    expect(await h.entitlements.credits(user.user_id)).toBe(4);
     // And they were sent a way in, because they never chose a password.
     expect(h.sent).toHaveLength(1);
     expect(h.sent[0]!.to).toBe("buyer@example.com");
@@ -162,7 +162,7 @@ describe("three reports", () => {
   it("spends one on the next report, and says how many are left", async () => {
     const h = harness();
     const first = await analyzed(h.app);
-    const bought = h.stripe.sign(completed({ analysis_id: first, plan: "trio", email: "buyer@example.com" }));
+    const bought = h.stripe.sign(completed({ analysis_id: first, plan: "pack", email: "buyer@example.com" }));
     await post(h.app, "/api/stripe/webhook", bought.payload, { "stripe-signature": bought.signature });
     const cookie = await signIn(h, "buyer@example.com");
 
@@ -171,30 +171,31 @@ describe("three reports", () => {
 
     const res = await post(h.app, "/api/unlock", { analysis_id: second }, asBrowser(cookie));
     expect(res.status).toBe(200);
-    expect((await res.json()) as { remaining: number }).toMatchObject({ unlocked: true, remaining: 1 });
+    expect((await res.json()) as { remaining: number }).toMatchObject({ unlocked: true, remaining: 3 });
     expect(isGated(((await (await report(h.app, second, asBrowser(cookie))).json()) as AnalyzeEnvelope).analysis)).toBe(false);
     // And it stays open for anyone with the link, signed in or not.
     expect(isGated(((await (await report(h.app, second)).json()) as AnalyzeEnvelope).analysis)).toBe(false);
   });
 
-  it("runs out, and says so instead of unlocking a fourth", async () => {
+  it("runs out, and says so instead of unlocking a sixth", async () => {
     const h = harness();
     const first = await analyzed(h.app);
-    const bought = h.stripe.sign(completed({ analysis_id: first, plan: "trio", email: "buyer@example.com" }));
+    const bought = h.stripe.sign(completed({ analysis_id: first, plan: "pack", email: "buyer@example.com" }));
     await post(h.app, "/api/stripe/webhook", bought.payload, { "stripe-signature": bought.signature });
     const cookie = await signIn(h, "buyer@example.com");
 
-    for (const ip of ["4.4.4.5", "4.4.4.6"]) {
+    // Four banked, so four unlocks succeed and the next has nothing left.
+    for (const ip of ["4.4.4.5", "4.4.4.6", "4.4.4.7", "4.4.4.9"]) {
       const id = await analyzed(h.app, ip);
       expect((await post(h.app, "/api/unlock", { analysis_id: id }, asBrowser(cookie))).status).toBe(200);
     }
-    const fourth = await analyzed(h.app, "4.4.4.7");
-    const res = await post(h.app, "/api/unlock", { analysis_id: fourth }, asBrowser(cookie));
+    const sixth = await analyzed(h.app, "4.4.4.10");
+    const res = await post(h.app, "/api/unlock", { analysis_id: sixth }, asBrowser(cookie));
     expect(res.status).toBe(402);
     const body = (await res.json()) as ApiError;
     expect(body.error.code).toBe("no_reports_left");
     expect(body.error.hint).toMatch(/buy this one on its own/);
-    expect(isGated(((await (await report(h.app, fourth)).json()) as AnalyzeEnvelope).analysis)).toBe(true);
+    expect(isGated(((await (await report(h.app, sixth)).json()) as AnalyzeEnvelope).analysis)).toBe(true);
   });
 
   it("cannot be spent by someone who is not signed in", async () => {
@@ -208,7 +209,7 @@ describe("three reports", () => {
   it("does not spend one on a report that is already free", async () => {
     const h = harness();
     const first = await analyzed(h.app);
-    const bought = h.stripe.sign(completed({ analysis_id: first, plan: "trio", email: "buyer@example.com" }));
+    const bought = h.stripe.sign(completed({ analysis_id: first, plan: "pack", email: "buyer@example.com" }));
     await post(h.app, "/api/stripe/webhook", bought.payload, { "stripe-signature": bought.signature });
     const cookie = await signIn(h, "buyer@example.com");
     const user = [...h.auth.users.values()][0]!;
@@ -220,7 +221,7 @@ describe("three reports", () => {
     );
     const cleanId = ((await res.json()) as AnalyzeEnvelope).analysis.analysis_id;
     expect((await post(h.app, "/api/unlock", { analysis_id: cleanId }, asBrowser(cookie))).status).toBe(400);
-    expect(await h.entitlements.credits(user.user_id)).toBe(2); // nothing spent
+    expect(await h.entitlements.credits(user.user_id)).toBe(4); // nothing spent
   });
 });
 
@@ -312,7 +313,7 @@ describe("what the account page says", () => {
   it("reports what is left and whether the month is running", async () => {
     const h = harness();
     const id = await analyzed(h.app);
-    const bought = h.stripe.sign(completed({ analysis_id: id, plan: "trio", email: "buyer@example.com" }));
+    const bought = h.stripe.sign(completed({ analysis_id: id, plan: "pack", email: "buyer@example.com" }));
     await post(h.app, "/api/stripe/webhook", bought.payload, { "stripe-signature": bought.signature });
     const cookie = await signIn(h, "buyer@example.com");
 
@@ -320,7 +321,7 @@ describe("what the account page says", () => {
       reports_left: number;
       subscribed: boolean;
     };
-    expect(body).toMatchObject({ reports_left: 2, subscribed: false });
+    expect(body).toMatchObject({ reports_left: 4, subscribed: false });
   });
 });
 
@@ -328,7 +329,7 @@ describe("paying for something that needs an account", () => {
   it("does not lose the report when Stripe gives us no address", async () => {
     const h = harness();
     const id = await analyzed(h.app);
-    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "trio", email: null }));
+    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "pack", email: null }));
     const res = await post(h.app, "/api/stripe/webhook", payload, { "stripe-signature": signature });
     expect(res.status).toBe(200);
     // The report they were reading is still unlocked; only the extra two
@@ -340,7 +341,7 @@ describe("paying for something that needs an account", () => {
   it("attaches the report to the account that bought it", async () => {
     const h = harness();
     const id = await analyzed(h.app);
-    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "trio", email: "buyer@example.com" }));
+    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "pack", email: "buyer@example.com" }));
     await post(h.app, "/api/stripe/webhook", payload, { "stripe-signature": signature });
     const user = [...h.auth.users.values()][0]!;
     expect((await h.store.get(id))!.user_id).toBe(user.user_id);
@@ -352,11 +353,11 @@ describe("paying for something that needs an account", () => {
     const cookie = await signIn(h, "buyer@example.com");
     const id = await analyzed(h.app, "4.4.4.5", asBrowser(cookie));
 
-    await post(h.app, "/api/checkout", { analysis_id: id, plan: "trio" }, asBrowser(cookie));
+    await post(h.app, "/api/checkout", { analysis_id: id, plan: "pack" }, asBrowser(cookie));
     // Stripe is told who is buying, so it does not ask again.
     expect(h.stripe.sessions[0]!.customer_email).toBe("buyer@example.com");
 
-    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "trio", email: "buyer@example.com" }));
+    const { payload, signature } = h.stripe.sign(completed({ analysis_id: id, plan: "pack", email: "buyer@example.com" }));
     await post(h.app, "/api/stripe/webhook", payload, { "stripe-signature": signature });
     expect(h.auth.users.size).toBe(1);
   });

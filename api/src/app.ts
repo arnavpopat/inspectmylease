@@ -696,7 +696,7 @@ export function createApp(deps: AppDeps): { fetch(request: Request, info?: Reque
       .replace(INDEXING_MARKER, head)
       .replace(PRICING_MARKER, pricingBlock())
       .replaceAll("{{PRICE}}", formatPrice(PLANS.single.price_cents))
-      .replaceAll("{{PRICE_TRIO}}", formatPrice(PLANS.trio.price_cents))
+      .replaceAll("{{PRICE_TRIO}}", formatPrice(PLANS.pack.price_cents))
       .replaceAll("{{PRICE_UNLIMITED}}", formatPrice(PLANS.unlimited.price_cents));
     const headers: Record<string, string> = {
       "content-type": "text/html; charset=utf-8",
@@ -1037,7 +1037,7 @@ export function createApp(deps: AppDeps): { fetch(request: Request, info?: Reque
   /**
    * Finds the account that paid, creating one if this is their first time.
    *
-   * A single report needs no account and gets none. A trio and a
+   * A single report needs no account and gets none. A pack and a
    * subscription both have to belong to somebody: the remaining reports and
    * the renewal have nowhere else to live. So paying for either creates the
    * account, using the address Stripe already collected, and we email a
@@ -1094,7 +1094,7 @@ export function createApp(deps: AppDeps): { fetch(request: Request, info?: Reque
    * It refuses anything there is no honest reason to charge for: a report
    * that does not exist, one that is free because the lease is clean or
    * because we could not read the document, and one that is already paid.
-   * Those checks apply to the report; buying a trio or a subscription with
+   * Those checks apply to the report; buying a pack or a subscription with
    * no report in hand is fine, and skips them.
    */
   async function handleCheckout(request: Request, info: RequestInfo = {}): Promise<Response> {
@@ -1262,7 +1262,7 @@ export function createApp(deps: AppDeps): { fetch(request: Request, info?: Reque
    * Unlocking a report with something already bought.
    *
    * A subscriber does not come through here: opening a report unlocks it.
-   * This is for spending one of a trio, which is a deliberate act because
+   * This is for spending one of a pack, which is a deliberate act because
    * it uses something up.
    */
   async function handleUnlock(request: Request, info: RequestInfo = {}): Promise<Response> {

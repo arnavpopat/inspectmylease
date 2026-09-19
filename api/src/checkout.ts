@@ -31,7 +31,7 @@ export interface CheckoutEvent {
     /** Which of the three plans was bought. */
     plan: PlanId | null;
     /**
-     * Who paid, as Stripe collected it. This is how a trio or a
+     * Who paid, as Stripe collected it. This is how a pack or a
      * subscription finds an account: there is nowhere else to keep what
      * was bought, so paying creates one.
      */
@@ -160,7 +160,7 @@ export function createStripeCheckout(opts: StripeCheckoutOptions): CheckoutClien
         // absent when someone subscribes from nowhere in particular.
         metadata: { plan: plan.id, ...(input.analysis_id !== null ? { analysis_id: input.analysis_id } : {}) },
         ...(input.analysis_id !== null ? { client_reference_id: input.analysis_id } : {}),
-        // A trio or a subscription has to belong to somebody, so Stripe
+        // A pack or a subscription has to belong to somebody, so Stripe
         // collects the address when we do not already have one.
         ...(input.customer_email !== undefined ? { customer_email: input.customer_email } : {}),
         success_url: input.success_url,

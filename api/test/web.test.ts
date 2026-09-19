@@ -41,7 +41,7 @@ describe("serving the page", () => {
       .replace(/<link rel="canonical"[^>]*>/, HTML.slice(HTML.indexOf("<!-- Replaced by the server per route"), HTML.indexOf("<!--head:indexing-->") + "<!--head:indexing-->".length))
       .replace(/<script id="pricing"[\s\S]*?<\/script>/, HTML.slice(HTML.indexOf("<!-- Replaced by the server with the price"), HTML.indexOf("<!--pricing-->") + "<!--pricing-->".length))
       .replaceAll(formatPrice(PLANS.unlimited.price_cents), "{{PRICE_UNLIMITED}}")
-      .replaceAll(formatPrice(PLANS.trio.price_cents), "{{PRICE_TRIO}}")
+      .replaceAll(formatPrice(PLANS.pack.price_cents), "{{PRICE_TRIO}}")
       .replaceAll(formatPrice(PLANS.single.price_cents), "{{PRICE}}");
     expect(restored).toBe(HTML);
   });
@@ -225,7 +225,7 @@ describe("the page copy follows the UX brief", () => {
     expect(fn).toContain("p.name");
     expect(fn).toContain("p.blurb");
     // No price, plan name or interval is written into the page.
-    for (const literal of ["7.99", "14.99", "24.99", "799", "1499", "2499", "Three reports", "A month of reports"]) {
+    for (const literal of ["7.99", "14.99", "24.99", "799", "1499", "2499", "Five reports", "A month of reports"]) {
       expect(HTML.slice(HTML.indexOf("<script>")), literal).not.toContain(literal);
     }
   });

@@ -505,3 +505,52 @@ button.account-link { background: none; border: 0; padding: 0; font: inherit; cu
 
 /* A file we refused before sending it. */
 .chosen.refused { color: var(--bad); }
+
+/* ---------------------------------------------------------------------------
+ * Plans side by side.
+ *
+ * Three cards in a row once there is room, stacked below that — a pricing
+ * table works by letting the eye compare the options, and a phone has no
+ * width to compare across. Overrides the single-column grid declared earlier
+ * in this file, which came over from the old page.
+ * ------------------------------------------------------------------------ */
+@media (min-width: 46rem) {
+  ul.plans {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.9rem;
+    align-items: stretch;
+  }
+
+  /* Each card the same height, with its button pinned to the bottom, so the
+     three buttons line up however long the blurbs are. */
+  ul.plans li {
+    display: flex;
+    flex-direction: column;
+  }
+  ul.plans li .plan-blurb {
+    flex: 1;
+  }
+
+  /* Side by side there is no room for the price to sit out to the right. */
+  .plan-head {
+    display: block;
+  }
+  /* inline-block, not block: the price needs its own line but "a month"
+     has to sit beside it rather than dangling underneath. */
+  .plan-price {
+    display: inline-block;
+    margin-left: 0;
+    font-size: 1.5rem;
+    letter-spacing: -0.02em;
+  }
+  .plan-per {
+    display: inline;
+    margin-left: 0.25rem;
+  }
+  .plan-name {
+    display: block;
+    font-size: 0.98rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+}
