@@ -18,6 +18,21 @@ const config: NextConfig = {
    * file could not be read as a PDF" while parsing fine outside the bundle.
    */
   serverExternalPackages: ["pdfjs-dist", "postgres", "mammoth"],
+
+  /**
+   * `web/sample-report.json` lives outside this app's directory and is read
+   * at request time, so Next has to be told to ship it. Without this the
+   * landing page still looks right — it is prerendered at build time, when
+   * the file is there — while `/sample` and `/sample-report.json` 404 in
+   * production only. A build-time-versus-request-time difference is a
+   * miserable thing to debug, so it is pinned here.
+   */
+  outputFileTracingIncludes: {
+    "/sample": ["../web/sample-report.json"],
+    "/sample-report.json": ["../web/sample-report.json"],
+    "/api/[...path]": ["../web/sample-report.json"],
+    "/": ["../web/sample-report.json"],
+  },
 };
 
 export default config;

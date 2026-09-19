@@ -502,3 +502,6 @@ button.account-link { background: none; border: 0; padding: 0; font: inherit; cu
 
 /* Clerk's own sign-in and sign-up pages, given room inside our layout. */
 .auth-page { display: flex; justify-content: center; padding-top: 2.5rem; padding-bottom: 4rem; }
+
+/* A file we refused before sending it. */
+.chosen.refused { color: var(--bad); }

@@ -14,6 +14,7 @@
  */
 import { useRef, useState } from "react";
 import type { LeaseContext } from "@inspectmylease/engine";
+import { tooBig, tooBigMessage } from "@/lib/limits";
 
 export interface UploadSubmission {
   file: File | null;
@@ -29,7 +30,25 @@ export function Upload({ onSubmit }: { onSubmit: (s: UploadSubmission) => void }
   const [signed, setSigned] = useState(false);
   const [sublease, setSublease] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [refused, setRefused] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+
+  /**
+   * Checked here rather than on the server, because the server never sees
+   * it: a body over the platform's limit is rejected before our code runs,
+   * and the reader gets a bare error page. Better to say so instantly than
+   * after they have waited for an upload that cannot succeed.
+   */
+  function accept(picked: File | null): void {
+    if (picked !== null && tooBig(picked)) {
+      setRefused(tooBigMessage(picked));
+      setFile(null);
+      if (input.current) input.current.value = "";
+      return;
+    }
+    setRefused(null);
+    setFile(picked);
+  }
 
   /** Digits only: people type "$1,800" and mean 1800. */
   function context(): UploadSubmission["context"] {
@@ -63,7 +82,7 @@ export function Upload({ onSubmit }: { onSubmit: (s: UploadSubmission) => void }
           e.preventDefault();
           setDragging(false);
           const dropped = e.dataTransfer.files[0];
-          if (dropped) setFile(dropped);
+          if (dropped) accept(dropped);
         }}
       >
         <p className="big">Drop your lease here</p>
@@ -76,8 +95,17 @@ export function Upload({ onSubmit }: { onSubmit: (s: UploadSubmission) => void }
         id="file"
         hidden
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        onChange={(e) => accept(e.target.files?.[0] ?? null)}
       />
+
+      {refused && (
+        <p className="chosen refused" aria-live="polite">
+          {refused}{" "}
+          <button type="button" className="linky" onClick={() => { setRefused(null); setPasting(true); }}>
+            Paste the text instead
+          </button>
+        </p>
+      )}
 
       {file && (
         <p className="chosen" aria-live="polite">
