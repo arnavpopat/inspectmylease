@@ -108,7 +108,10 @@ async function main(): Promise<void> {
   await check("a real PDF is read, not just pasted text", async () => {
     // This is the check that would have caught the bundler eating pdfjs:
     // pasted text worked throughout, and every PDF upload failed.
-    const pdf = readFileSync(fileURLToPath(new URL("../engine/test/corpus/lease_agreement.pdf", import.meta.url)));
+    // Deliberately a SMALL pdf. The big corpus files are over the 4.5 MB
+    // serverless request cap, so uploading one tests the platform's limit
+    // rather than our PDF reader — which is what this check is for.
+    const pdf = readFileSync(fileURLToPath(new URL("../engine/test/corpus/gptmadelease.pdf", import.meta.url)));
     const form = new FormData();
     form.set("file", new File([pdf.buffer.slice(pdf.byteOffset, pdf.byteOffset + pdf.byteLength) as ArrayBuffer], "lease.pdf", { type: "application/pdf" }));
     form.set("context", JSON.stringify({ lease_type: "unknown", already_signed: false }));

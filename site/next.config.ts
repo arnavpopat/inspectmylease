@@ -30,8 +30,21 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/sample": ["../web/sample-report.json"],
     "/sample-report.json": ["../web/sample-report.json"],
-    "/api/[...path]": ["../web/sample-report.json"],
     "/": ["../web/sample-report.json"],
+    /**
+     * The analyze route needs pdfjs's worker as well as the sample.
+     *
+     * `serverExternalPackages` keeps pdfjs out of the bundle, which is what
+     * fixes it locally — but pdfjs loads its worker through a DYNAMIC
+     * import, and Next's file tracing only follows static ones. So the
+     * worker is left out of the serverless function and every PDF fails
+     * with `pdf_parse_failed` in production while working on a laptop.
+     *
+     * The whole legacy build is included rather than the worker alone,
+     * because which of those files pdfjs reaches for is its business, not
+     * ours, and getting it wrong fails the same silent way.
+     */
+    "/api/[...path]": ["../web/sample-report.json", "../node_modules/pdfjs-dist/legacy/build/**"],
   },
 };
 
