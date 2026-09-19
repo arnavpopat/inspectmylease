@@ -208,6 +208,23 @@ export function pageTextFromItems(items: readonly TextItemLike[]): string {
   return out;
 }
 
+/**
+ * Where pdfjs should load its worker from.
+ *
+ * pdfjs resolves the worker relative to its own module, which is correct
+ * under plain Node and wrong under a bundler: the file is not copied next to
+ * the compiled output, and every PDF then fails with "could not be read as a
+ * PDF" in production while parsing fine on a laptop.
+ *
+ * Resolving it needs to know how the host was deployed, which this package
+ * deliberately does not — it has no Node imports and must run wherever the
+ * app runs. So the host passes the path in. Callers that are not bundled
+ * need not call this at all.
+ */
+export function setPdfWorkerSrc(src: string): void {
+  pdfjs.GlobalWorkerOptions.workerSrc = src;
+}
+
 export async function extractPdf(bytes: Uint8Array): Promise<ExtractedDocument> {
   requireSize(bytes);
   // pdfjs takes ownership of the buffer it is given (it is transferred to the

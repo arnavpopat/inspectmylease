@@ -10,12 +10,15 @@
  * during a cold start must wait on the same build rather than start two.
  */
 import { buildApp, type BuiltApp } from "@inspectmylease/api/build-app";
+import { configurePdfWorker } from "./pdf";
 import { sampleReport } from "./statics";
 import { viewer } from "./viewer";
 
 let building: Promise<BuiltApp> | null = null;
 
 export function app(): Promise<BuiltApp> {
+  // Before anything can read a PDF, and once per process.
+  configurePdfWorker();
   const sample = sampleReport();
   building ??= buildApp({ ...(sample !== undefined ? { sampleReport: sample } : {}) });
   return building;

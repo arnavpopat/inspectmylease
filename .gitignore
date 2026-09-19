@@ -14,3 +14,5 @@ site/skills-lock.json
 
 # macOS
 .DS_Store
+site/lib/pdf-worker.json
+site/public/pdf-worker.mjs

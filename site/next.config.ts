@@ -44,7 +44,13 @@ const config: NextConfig = {
      * because which of those files pdfjs reaches for is its business, not
      * ours, and getting it wrong fails the same silent way.
      */
-    "/api/[...path]": ["../web/sample-report.json", "../node_modules/pdfjs-dist/legacy/build/**"],
+    "/api/[...path]": [
+      "../web/sample-report.json",
+      // The pdf worker is NOT listed here. outputFileTracingIncludes would
+      // not carry it by any spelling that was tried; lib/pdf.ts reaches it
+      // through `new URL(..., import.meta.url)` instead, which the tracer
+      // does follow.
+    ],
   },
 };
 

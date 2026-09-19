@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prebuild": "node scripts/vendor-pdf-worker.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.4",
